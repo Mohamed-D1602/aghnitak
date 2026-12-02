@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أغنيتك — أغنية سودانية باسم حبيبك</title>
+<meta name="theme-color" content="#A33B20">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF6EE;--ink:#2A1A14;--muted:#6B5345;--line:#D9C6AE;--soft:#F1E6D6;--accent:#A33B20;--accent-d:#7E2C17;--gold:#C98A1B;--green:#1F5C4A}
+*{box-sizing:border-box}
+body{margin:0;background:#EFE4D3;font-family:'Tajawal',sans-serif;color:var(--ink)}
+.app{max-width:440px;min-height:100vh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px;gap:10px}
+.logo{font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:26px;color:var(--accent)}
+.pill{font-size:13px;color:var(--muted);background:var(--soft);padding:6px 12px;border-radius:999px}
+.back{width:44px;height:44px;border-radius:12px;background:var(--soft);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.bar{height:4px;background:#EADCC8;margin:0 20px;border-radius:4px}.bar i{display:block;height:4px;background:var(--accent);border-radius:4px;transition:width .3s}
+main{flex:1;padding:16px 20px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-family:'Reem Kufi',sans-serif;font-size:26px;line-height:1.3}
+.lead{margin:-10px 0 0;font-size:15px;color:var(--muted);line-height:1.5}
+.field{display:flex;flex-direction:column;gap:8px}
+.label{font-weight:700;font-size:15px}
+.hint{font-size:12px;color:var(--muted)}
+input,textarea{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 16px;font:inherit;font-size:16px;color:var(--ink)}
+input{height:50px}textarea{resize:vertical;line-height:1.6;min-height:130px}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:500;padding:8px 12px;cursor:pointer;text-align:center}
+.chip small{display:block;font-size:12px;opacity:.85;margin-top:2px;font-weight:400}
+.chip.big{text-align:right;font-weight:700}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ghost{min-height:46px;border-radius:12px;border:1.5px dashed var(--accent);background:#FFF8F3;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+footer{position:sticky;bottom:0;padding:12px 20px 22px;background:var(--bg);border-top:1px solid #EADCC8;display:flex;flex-direction:column;gap:10px}
+.cta{height:54px;border-radius:16px;border:none;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.cta:hover{background:var(--accent-d)}.cta:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:13px;color:var(--muted);text-align:center}
+.err{color:#B42318;font-size:13px;min-height:1em}
+.player{background:var(--ink);color:var(--bg);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.prow{display:flex;align-items:center;gap:12px}
+.play{flex:none;width:52px;height:52px;border-radius:50%;border:none;background:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ptitle{font-family:'Reem Kufi',sans-serif;font-size:19px;font-weight:700}
+.psub{font-size:13px;color:#D9C6AE;margin-top:2px}
+.track{height:6px;background:#4A3329;border-radius:6px}.track i{display:block;height:6px;width:0;background:var(--gold);border-radius:6px}
+.times{display:flex;justify-content:space-between;font-size:12px;color:#D9C6AE}
+.pstatus{font-size:13px;color:#F3D9A4;line-height:1.5}.pstatus:empty{display:none}
+.play:disabled{opacity:.6;cursor:wait}
+.sing{display:flex;align-items:center;gap:8px;font-size:13px;color:#D9C6AE;min-height:44px;cursor:pointer}
+.sing input{width:22px;height:22px;padding:0;accent-color:var(--gold)}
+.card{background:#fff;border:1.5px solid #EADCC8;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.chead{display:flex;justify-content:space-between;align-items:center}
+.small-btn{min-height:44px;padding:0 12px;border-radius:10px;border:none;background:var(--soft);color:var(--accent);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.lyrics{margin:0;font-size:17px;line-height:1.9;white-space:pre-line}
+textarea.lyrics-edit{font-size:16px;min-height:220px}
+.outline{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+.done{align-items:center;text-align:center;justify-content:center}
+.wa{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:16px;background:var(--green);color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+.demo{font-size:12px;color:var(--muted);text-align:center;padding:0 20px 14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="back" id="back" aria-label="رجوع" hidden>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1A14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <div class="logo" id="logo">أغنيتك</div>
+    <div class="pill" id="step-pill">الخطوة ١ من ٣</div>
+  </header>
+  <div class="bar"><i id="bar" style="width:33%"></i></div>
+
+  <!-- STEP 1 -->
+  <section id="s1">
+    <main>
+      <h1>أغنية باسم الزول العزيز عليك</h1>
+      <p class="lead">شوف الكلمات واسمع جزء من الأغنية مجاناً — وما تدفع إلا لو عجبتك.</p>
+      <div class="field">
+        <label class="label" for="name">الأغنية لمنو؟</label>
+        <input id="name" placeholder="اكتب الاسم… مثلاً: سَلْمى" autocomplete="off">
+        <span class="hint">أضف التشكيل عشان الاسم يتغنّى صاح</span>
+      </div>
+      <div class="field">
+        <span class="label">علاقتك بيه/بيها</span>
+        <div class="grid3" data-group="rel"></div>
+      </div>
+      <div class="field">
+        <span class="label">المناسبة</span>
+        <div class="wrap" data-group="occ"></div>
+      </div>
+      <div class="err" id="err1" role="alert"></div>
+    </main>
+    <footer><button class="cta" data-next="2">التالي: حكايتكم</button></footer>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="s2" hidden>
+    <main>
+      <h1 id="s2title">احكي لينا عنه</h1>
+      <div class="field">
+        <label class="label" for="story">ذكرياتكم، كلامه، الحاجات البيحبها</label>
+        <textarea id="story" placeholder="اتلاقينا في جامعة الخرطوم… بتحب الشاي باللبن بالليل، ودايماً تقول «يا زول إنت ما بتتغيّر»"></textarea>
+        <button class="ghost" type="button" id="voice">🎙 أو سجّل رسالة صوتية</button>
+      </div>
+      <div class="field">
+        <span class="label">نوع الأغنية</span>
+        <div class="grid2" data-group="style"></div>
+      </div>
+      <div class="field">
+        <span class="label">الصوت</span>
+        <div class="grid2" data-group="voice"></div>
+      </div>
+      <div class="err" id="err2" role="alert"></div>
+    </main>
+    <footer><button class="cta" data-next="3">اكتب لي الكلمات ✦</button></footer>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="s3" hidden>
+    <main>
+      <div class="player">
+        <div class="prow">
+          <button class="play" id="play" aria-label="تشغيل">
+            <svg id="ico" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#2A1A14"><path d="M7 5v14l11-7z"/></svg>
+          </button>
+          <div style="flex:1;min-width:0">
+            <div class="ptitle" id="ptitle"></div>
+            <div class="psub" id="psub"></div>
+          </div>
+        </div>
+        <div class="track"><i id="prog"></i></div>
+        <div class="times"><span id="cur">٠:٠٠</span><span>١:١٥</span></div>
+        <div class="pstatus" id="pstatus" role="status"></div>
+        <label class="sing"><input type="checkbox" id="sing" checked> اسمع الكلمات بصوت قارئ عربي</label>
+      </div>
+      <div class="card">
+        <div class="chead"><span class="label">الكلمات</span><button class="small-btn" id="edit">عدّل الكلمات</button></div>
+        <p class="lyrics" id="lyrics"></p>
+        <textarea class="lyrics-edit" id="lyricsEdit" hidden></textarea>
+      </div>
+      <button class="outline" id="regen">↻ لحن تاني (باقي <span id="left">٢</span> مجاناً)</button>
+    </main>
+    <footer>
+      <button class="cta" id="pay">اطلب الأغنية كاملة · <bdi dir="ltr">$10.00</bdi></button>
+      <div class="note">أغنية ٢–٣ دقائق + رابط تشاركه في واتساب</div>
+    </footer>
+  </section>
+
+  <!-- DONE -->
+  <section id="s4" hidden>
+    <main class="done">
+      <div style="font-size:56px" aria-hidden="true">🎶</div>
+      <h1>أغنيتك جاهزة!</h1>
+      <p class="lead" style="margin:0" id="doneText"></p>
+      <a class="wa" id="wa" target="_blank" rel="noopener">شارك في واتساب</a>
+      <button class="outline" id="again">اعمل أغنية جديدة</button>
+    </main>
+  </section>
+
+  <div class="demo">نسخة تجريبية: اللحن مولّد في المتصفح والكلمات مقروءة مش مغنّاة. الغناء الحقيقي جاي مع خدمة الموسيقى. الدفع تجريبي.</div>
+</div>
+
+<script>
+const OPTIONS = {
+  rel:   [['mum','أمي'],['wife','زوجتي'],['fiance','خطيبتي'],['husband','زوجي'],['sib','أخوي/أختي'],['friend','صاحبي']],
+  occ:   [['wedding','عرس'],['engage','خطوبة'],['bday','عيد ميلاد'],['eid','العيد'],['grad','تخريج'],['ghurba','حنين وغربة'],['mother','عيد الأم']],
+  style: [['haqiba','حقيبة','طرب زمن الفن الجميل'],['seera','أغاني السيرة','للعرس والزفّة'],['dalooka','دلوكة','إيقاع البنات والفرح'],['pop','بوب سوداني','حديث وخفيف'],['hamasa','حماسة','مدح وفخر بالدلوكة']],
+  voice: [['f','صوت نسائي'],['m','صوت رجالي']]
+};
+const state = { step:1, rel:null, occ:null, style:'seera', voice:'f', regen:2, variant:0, playing:false, t:0, timer:null };
+const $ = id => document.getElementById(id);
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+// build chip groups
+document.querySelectorAll('[data-group]').forEach(box => {
+  const g = box.dataset.group;
+  OPTIONS[g].forEach(([id,label,sub]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip' + (sub ? ' big' : '');
+    b.textContent = label;
+    if (sub) { const s = document.createElement('small'); s.textContent = sub; b.appendChild(s); }
+    b.setAttribute('aria-pressed', state[g] === id);
+    b.onclick = () => { state[g] = id; box.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); };
+    box.appendChild(b);
+  });
+});
+
+const label = (g,id) => (OPTIONS[g].find(o => o[0] === id) || [])[1] || '';
+const feminine = () => ['mum','wife','fiance','mother'].includes(state.rel);
+
+// --- lyric templates (demo stand-in for the AI lyrics service) ---
+function memoryLine(){
+  const s = $('story').value.trim();
+  if (!s) return feminine() ? 'ذكرياتنا الحلوة في قلبي ما بتنتهي' : 'ذكرياتنا الحلوة في قلبي ما بتنتهي';
+  const first = s.split(/[.،,\n…]/).map(x => x.trim()).filter(Boolean)[0] || s;
+  return first.length > 48 ? first.slice(0,48) + '…' : first;
+}
+// AI lyrics from the server (OpenAI); section tags like [Verse] are hidden from the customer.
+const cleanLyrics = t => String(t).split('\n').filter(l => !/^\s*\[/.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+const firstLine = t => String(t).split('\n').find(l => l.trim()) || '';
+async function fetchLyrics(){
+  if (location.protocol === 'file:') return null;
+  const r = await fetch('/api/lyrics', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: $('name').value.trim(), relation: state.rel, occasion: state.occ,
+      style: state.style, voice: state.voice, story: $('story').value.trim() }) });
+  if (!r.ok) throw new Error(await r.text());
+  return (await r.json()).versions.map(cleanLyrics);
+}
+function lyrics(){
+  if (state.ai && state.ai.length) return state.ai[state.variant % state.ai.length];
+  const n = $('name').value.trim(), f = feminine();
+  const you = f ? 'إنتي' : 'إنت', dear = f ? 'يا الغالية' : 'يا الغالي', light = f ? 'يا نور العين' : 'يا ضي العين';
+  const openers = {
+    wedding: [`يا ${n} ${light}`, `الليلة عرسك يا ${n}`],
+    engage:  [`يا ${n} ${light}`, `مبروك الخطوبة يا ${n}`],
+    bday:    [`سنة حلوة يا ${n}`, `يا ${n} ${light}`],
+    eid:     [`عيدك سعيد يا ${n}`, `يا ${n} ${light}`],
+    grad:    [`مبروك التخريج يا ${n}`, `يا ${n} رفعت راسنا`],
+    ghurba:  [`يا ${n} ${light}`, `من بعيد بنادي يا ${n}`],
+    mother:  [`يا ${n} يا ست الحبايب`, `يا أمي يا ${n}`]
+  }[state.occ] || [`يا ${n} ${light}`];
+  const middle = {
+    wedding:'والفرحة مالية الحوش والزغاريد في البال',
+    engage:'والفرحة مالية القلب وبكرة أحلى من الحال',
+    bday:'كل سنة و'+you+' بخير ودايماً في البال',
+    eid:'العيد بيكون أحلى لمّن '+you+' بالقرب',
+    grad:'تعبك ما راح ساكت والليلة حصاد الصبر',
+    ghurba:'الغربة طالت والشوق ما بيرحم الحال',
+    mother:'دعواتك يا أمي ضل وبيها بنمشي الحال'
+  }[state.occ] || '';
+  const close = state.occ === 'ghurba' ? `وراجع ليك ${dear}… مهما طال المشوار` : `و${you} لينا ${dear}… ما بتتغيّر الأحوال`;
+  return [openers[state.variant % openers.length], memoryLine(), middle, close].join('\n');
+}
+
+// --- navigation ---
+function go(step){
+  state.step = step;
+  ['s1','s2','s3','s4'].forEach((id,i) => $(id).hidden = (i+1) !== step);
+  $('back').hidden = step === 1 || step === 4;
+  $('logo').hidden = step !== 1 && step !== 4;
+  $('step-pill').textContent = step === 4 ? 'تم ✓' : 'الخطوة ' + AR(step) + ' من ٣';
+  $('bar').style.width = (step >= 3 ? 100 : step * 33) + '%';
+  window.scrollTo(0,0);
+  if (step !== 3) stop();
+}
+document.querySelectorAll('[data-next]').forEach(b => b.onclick = async () => {
+  const to = +b.dataset.next;
+  if (to === 2) {
+    if (!$('name').value.trim()) return $('err1').textContent = 'اكتب الاسم أول.';
+    if (!state.rel || !state.occ) return $('err1').textContent = 'اختار العلاقة والمناسبة.';
+    $('err1').textContent = '';
+    $('s2title').textContent = 'احكي لينا عن ' + $('name').value.trim();
+  }
+  if (to === 3) {
+    const label3 = b.textContent;
+    b.disabled = true; b.textContent = 'جارِ كتابة الكلمات… ✍';
+    state.ai = null; state.variant = 0;
+    try { state.ai = await fetchLyrics(); } catch (e) { console.warn('AI lyrics unavailable, using templates', e); }
+    b.disabled = false; b.textContent = label3;
+    $('lyrics').textContent = lyrics();
+    $('ptitle').textContent = firstLine($('lyrics').textContent);
+    $('psub').textContent = label('style',state.style) + ' · ' + label('voice',state.voice) + ' · معاينة ٧٥ ثانية';
+    state.t = 0; draw();
+  }
+  go(to);
+});
+$('back').onclick = () => go(state.step - 1);
+$('voice').onclick = () => alert('التسجيل الصوتي جاي في النسخة الكاملة.');
+
+// --- preview player: real sound (Web Audio demo tune) + lyrics read aloud ---
+const PLAY = '<path d="M7 5v14l11-7z"/>', PAUSE = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+const TEMPO = { haqiba: 88, seera: 108, dalooka: 118, pop: 100, hamasa: 112 };
+const SCALE = [0, 2, 4, 7, 9];                 // pentatonic, the backbone of Sudanese melody
+const RHY = { haqiba: 'd.t.d.t.', seera: 'd.tcd.tc', dalooka: 'd.tdd.tc', pop: 'd.c.d.c.', hamasa: 'd.cdd.cc' }; // d=dum, t=tak, c=clap
+let ctx = null, master = null, noiseBuf = null, tune = [], nextBeat = 0, beatIdx = 0, startAt = 0, speakTimer = null;
+
+function rng(seed){ return () => (seed = (seed * 9301 + 49297) % 233280) / 233280; }
+function buildTune(){
+  const r = rng(11 + state.variant * 37 + state.style.length * 13);
+  const p = []; let deg = 2;
+  for (let i = 0; i < 32; i++) {
+    if (r() < 0.22) { p.push(null); continue; }
+    deg = Math.max(0, Math.min(9, deg + [-2,-1,0,1,1,2][Math.floor(r() * 6)]));
+    p.push(deg);
+  }
+  p[15] = 4; p[30] = 1; p[31] = 0;            // land phrases on the home note
+  return p;
+}
+const freq = (deg, base) => base * Math.pow(2, (SCALE[deg % 5] + 12 * Math.floor(deg / 5)) / 12);
+function pluck(t, f, len, vol){                // oud-like plucked string
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+  o.type = 'sawtooth'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 2.003;
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(500, t + len);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(master);
+  o.start(t); o2.start(t); o.stop(t + len + 0.05); o2.stop(t + len + 0.05);
+}
+function drum(t, low){                         // dalooka / tabla-like hit
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(low ? 150 : 340, t); o.frequency.exponentialRampToValueAtTime(low ? 55 : 180, t + 0.15);
+  g.gain.setValueAtTime(low ? 0.9 : 0.45, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.3);
+}
+function clap(t, vol){
+  if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.value = 1500;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+  s.connect(bp); bp.connect(g); g.connect(master); s.start(t); s.stop(t + 0.15);
+}
+function eighth(i, t){
+  const st = state.style, step = i % 8, sym = RHY[st][step], base = state.voice === 'f' ? 293.66 : 220;
+  if (sym === 'd') drum(t, true); else if (sym === 't') drum(t, false); else if (sym === 'c') clap(t, 0.35);
+  if (st !== 'haqiba' && step % 2 === 1) clap(t, 0.06);                     // shaker
+  if (step === 0) pluck(t, freq(Math.floor(i / 8) % 4 === 2 ? 3 : 0, base / 2), 0.9, 0.12); // bass
+  const deg = tune[i % tune.length];
+  if (i >= 16 && deg !== null) pluck(t, freq(deg, base), 0.45, 0.18);      // 2-bar drum intro, then melody
+}
+const secPerEighth = () => 60 / TEMPO[state.style] / 2;
+const elapsed = () => state.playing ? Math.min(75, state.t + ctx.currentTime - startAt) : state.t;
+
+function speakLyrics(){
+  if (!$('sing').checked || !('speechSynthesis' in window) || state.t > 3) return;
+  const lines = $('lyrics').textContent.split('\n').filter(Boolean);
+  const voice = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+  let k = 0;
+  const next = () => {
+    if (!state.playing || k >= lines.length) return;
+    const u = new SpeechSynthesisUtterance(lines[k++]);
+    u.lang = voice ? voice.lang : 'ar-SA'; if (voice) u.voice = voice;
+    u.rate = 0.85; u.pitch = state.voice === 'f' ? 1.3 : 0.8; u.volume = 1;
+    u.onend = () => { speakTimer = setTimeout(next, 1400); };
+    speechSynthesis.speak(u);
+  };
+  speakTimer = setTimeout(next, secPerEighth() * 16 * 1000);              // after the intro
+}
+function draw(){
+  const t = elapsed();
+  $('prog').style.width = (t / 75 * 100) + '%';
+  $('cur').textContent = AR(Math.floor(t / 60)) + ':' + AR(String(Math.floor(t % 60)).padStart(2, '0'));
+  $('ico').innerHTML = state.playing ? PAUSE : PLAY;
+  $('play').setAttribute('aria-label', state.playing ? 'إيقاف' : 'تشغيل');
+}
+function stop(){
+  if (state.mode === 'real') { if (real) real.pause(); state.playing = false; drawReal(); return; }
+  if (state.playing) state.t = elapsed();
+  state.playing = false; clearInterval(state.timer); clearTimeout(speakTimer);
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (master) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0, ctx.currentTime, 0.05); }
+  draw();
+}
+function start(){
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // play even with iPhone silent switch on (Safari 17+)
+  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.connect(ctx.destination); }
+  ctx.resume();
+  master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(0.8, ctx.currentTime);
+  if (state.t >= 75) state.t = 0;
+  tune = buildTune();
+  beatIdx = Math.floor(state.t / secPerEighth()); nextBeat = ctx.currentTime + 0.05; startAt = ctx.currentTime;
+  state.playing = true;
+  state.timer = setInterval(() => {
+    while (nextBeat < ctx.currentTime + 0.15) { eighth(beatIdx++, nextBeat); nextBeat += secPerEighth(); }
+    if (elapsed() >= 75) { state.t = 75; stop(); return; }
+    draw();
+  }, 25);
+  speakLyrics(); draw();
+}
+// --- real AI singing via the server (/api/song → ElevenLabs Music) ---
+let real = null, realFor = '';
+const setStatus = s => $('pstatus').textContent = s;
+const songKey = () => [$('lyrics').textContent, state.style, state.voice, state.variant].join('|');
+function drawReal(){
+  if (!real) return;
+  const t = real.currentTime || 0, d = real.duration || 75;
+  state.playing = !real.paused && !real.ended;
+  $('prog').style.width = Math.min(100, t / d * 100) + '%';
+  $('cur').textContent = AR(Math.floor(t / 60)) + ':' + AR(String(Math.floor(t % 60)).padStart(2, '0'));
+  $('ico').innerHTML = state.playing ? PAUSE : PLAY;
+  $('play').setAttribute('aria-label', state.playing ? 'إيقاف' : 'تشغيل');
+}
+async function fetchSong(){
+  const key = songKey();
+  if (real && realFor === key) return real;
+  setStatus('جارِ تلحين وغناء أغنيتك… ممكن ياخد دقيقة أو دقيقتين');
+  const r = await fetch('/api/song', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lyrics: $('lyrics').textContent, style: state.style, voice: state.voice, occasion: state.occ }) });
+  if (!r.ok) throw new Error(await r.text());
+  if (real) { real.pause(); URL.revokeObjectURL(real.src); }
+  real = new Audio(URL.createObjectURL(await r.blob())); realFor = key;
+  real.ontimeupdate = drawReal; real.onended = drawReal; real.onpause = drawReal;
+  setStatus(''); return real;
+}
+$('play').onclick = async () => {
+  if (state.playing) return stop();
+  if (location.protocol !== 'file:') {
+    try {
+      $('play').disabled = true;
+      const a = await fetchSong();
+      state.mode = 'real'; await a.play(); drawReal();
+      $('play').disabled = false; return;
+    } catch (e) {
+      $('play').disabled = false; console.warn(e);
+      setStatus('خدمة الغناء مش متاحة حالياً، شغّلنا اللحن التجريبي.');
+    }
+  } else {
+    setStatus('فتحت الملف مباشرة، فده لحن تجريبي. شغّل server.js عشان تسمع الغناء الحقيقي.');
+  }
+  state.mode = 'demo'; start();
+};
+if ('speechSynthesis' in window) speechSynthesis.getVoices(); // warm up voice list
+
+// --- edit / regenerate ---
+$('edit').onclick = () => {
+  const editing = $('lyricsEdit').hidden;
+  if (editing) { $('lyricsEdit').value = $('lyrics').textContent; }
+  else { $('lyrics').textContent = $('lyricsEdit').value; $('ptitle').textContent = $('lyricsEdit').value.split('\n').find(l => l.trim()); }
+  $('lyricsEdit').hidden = !editing; $('lyrics').hidden = editing;
+  $('edit').textContent = editing ? 'حفظ' : 'عدّل الكلمات';
+};
+$('regen').onclick = () => {
+  if (state.regen <= 0) return;
+  state.regen--; state.variant++; stop(); state.t = 0;
+  $('lyrics').textContent = lyrics(); $('ptitle').textContent = $('lyrics').textContent.split('\n').find(l => l.trim());
+  $('left').textContent = AR(state.regen); draw();
+  if (state.regen === 0) { $('regen').disabled = true; $('regen').textContent = 'خلصت المحاولات المجانية'; }
+};
+
+// --- pay (demo) + share ---
+$('pay').onclick = () => {
+  const n = $('name').value.trim();
+  $('doneText').textContent = 'أغنية «' + $('ptitle').textContent + '» لـ' + n + ' اتعملت. أرسلها ليه/ليها هسي.';
+  const link = location.href.split('#')[0] + '#song-demo';
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent('عملت ليك أغنية سودانية باسمك 🎶 اسمعها هنا: ' + link);
+  go(4);
+};
+$('again').onclick = () => location.reload();
+</script>
+</body>
+</html>

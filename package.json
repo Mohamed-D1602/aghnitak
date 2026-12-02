@@ -1,0 +1,14 @@
+{
+  "name": "aghnitak",
+  "version": "0.1.0",
+  "description": "أغنيتك — personalised gift songs in Sudanese Arabic (prototype)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/e2e.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "devDependencies": { "playwright": "^1.49.0" },
+  "license": "UNLICENSED",
+  "private": true
+}

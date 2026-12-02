@@ -1,0 +1,265 @@
+// Full end-to-end test of أغنيتك: runs the real server against mock OpenAI/ElevenLabs
+// and drives the site in a phone-sized headless browser.
+// Run from the project folder:  node tests/e2e.test.js   (needs: npm i playwright && npx playwright install chromium)
+const { spawn } = require('child_process');
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('playwright');
+const mocks = require('./mocks');
+
+const ROOT = path.join(__dirname, '..');
+const SHOTS = path.join(__dirname, 'screens');
+const MOCK_PORT = 4010, APP_PORT = 3100, BARE_PORT = 3101;
+const results = [];
+const mock = { calls: [], failOpenAI: false, failMusic: false };
+
+async function test(name, fn) {
+  try { await fn(); results.push({ name, ok: true }); console.log('  PASS  ' + name); }
+  catch (e) { results.push({ name, ok: false, err: e.message }); console.log('  FAIL  ' + name + '\n        ' + e.message); }
+}
+const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function startApp(port, env) {
+  const p = spawn('node', ['server.js'], { cwd: ROOT, env: { ...process.env, PORT: String(port), ...env } });
+  return new Promise((resolve, reject) => {
+    p.stdout.on('data', d => { if (String(d).includes('running')) resolve(p); });
+    p.stderr.on('data', d => process.env.DEBUG && console.error(String(d)));
+    setTimeout(() => reject(new Error('server did not start')), 5000);
+  });
+}
+
+async function fillStep1(page, name = 'أَحْمَد') {
+  await page.fill('#name', name);
+  await page.click('[data-group="rel"] >> text=أخوي/أختي');
+  await page.click('[data-group="occ"] >> text=عرس');
+  await page.click('[data-next="2"]');
+}
+async function fillStep2(page) {
+  await page.fill('#story', 'بيحب الكورة، دايماً بيساعد أهلو، بيقولوا عليهو الكريم');
+  await page.click('[data-group="style"] >> text=حماسة');
+  await page.click('[data-group="voice"] >> text=صوت رجالي');
+  await page.click('[data-next="3"]');
+  await page.waitForSelector('#s3:not([hidden])');
+}
+
+(async () => {
+  fs.mkdirSync(SHOTS, { recursive: true });
+  const mockSrv = await mocks.start(MOCK_PORT, mock);
+  const app = await startApp(APP_PORT, {
+    OPENAI_API_KEY: 'test-openai', ELEVENLABS_API_KEY: 'test-eleven',
+    OPENAI_BASE_URL: `http://localhost:${MOCK_PORT}`, ELEVENLABS_BASE_URL: `http://localhost:${MOCK_PORT}`
+  });
+  const bare = await startApp(BARE_PORT, { OPENAI_API_KEY: '', ELEVENLABS_API_KEY: '' });
+  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ar' };
+  const URL = `http://localhost:${APP_PORT}/`;
+
+  console.log('\n1. Page and layout');
+  const ctx = await browser.newContext(phone);
+  const page = await ctx.newPage();
+  const consoleErrors = [];
+  // Google Fonts can't load inside this test sandbox (no internet); that is not a site error.
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource: net::ERR_(TUNNEL|NAME|INTERNET|CONNECTION)/.test(m.text())) consoleErrors.push(m.text()); });
+  page.on('pageerror', e => consoleErrors.push(e.message));
+  page.on('dialog', d => d.accept());
+
+  await test('page loads with Arabic title and right-to-left layout', async () => {
+    const r = await page.goto(URL);
+    assert(r.status() === 200, 'status ' + r.status());
+    assert((await page.title()).includes('أغنيتك'), 'title wrong');
+    assert(await page.getAttribute('html', 'dir') === 'rtl', 'not RTL');
+    await page.screenshot({ path: path.join(SHOTS, '1-details.png'), fullPage: true });
+  });
+  await test('no sideways scrolling on a small 360px phone', async () => {
+    const p2 = await (await browser.newContext({ ...phone, viewport: { width: 360, height: 740 } })).newPage();
+    await p2.goto(URL);
+    const w = await p2.evaluate(() => document.documentElement.scrollWidth);
+    assert(w <= 360, 'page is ' + w + 'px wide');
+    await p2.context().close();
+  });
+  await test('play icon points right and the price reads "$10.00" (not mirrored by Arabic layout)', async () => {
+    assert((await page.innerHTML('#ico')).includes('M7 5v14l11-7z'), 'play icon points the wrong way');
+    assert((await page.innerHTML('#pay')).includes('<bdi dir="ltr">$10.00</bdi>'), 'price not protected from mirroring');
+  });
+  await test('buttons are big enough to tap (at least 44px tall)', async () => {
+    const small = await page.$$eval('#s1 button, #s1 input', els => els.filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => e.textContent.trim() || e.id));
+    assert(!small.length, 'too small: ' + small.join(', '));
+  });
+
+  console.log('\n2. Step 1: details and validation');
+  await test('empty name is rejected with a clear message', async () => {
+    await page.click('[data-next="2"]');
+    assert((await page.textContent('#err1')).includes('اكتب الاسم'), 'no name error');
+    assert(await page.isVisible('#s1'), 'moved on without a name');
+  });
+  await test('name without relationship/occasion is rejected', async () => {
+    await page.fill('#name', 'أحمد');
+    await page.click('[data-next="2"]');
+    assert((await page.textContent('#err1')).includes('العلاقة'), 'no relationship error');
+  });
+  await test('valid details move to step 2 with the name in the heading', async () => {
+    await fillStep1(page);
+    assert(await page.isVisible('#s2'), 'step 2 not shown');
+    assert((await page.textContent('#s2title')).includes('أَحْمَد'), 'name missing from heading');
+    assert((await page.textContent('#step-pill')).includes('٢'), 'step pill not updated');
+  });
+  await test('back button returns to step 1 and keeps the name', async () => {
+    await page.click('#back');
+    assert(await page.isVisible('#s1'), 'not back on step 1');
+    assert(await page.inputValue('#name') === 'أَحْمَد', 'name lost');
+    await page.click('[data-next="2"]');
+  });
+  await test('حماسة style is offered', async () => {
+    assert(await page.isVisible('[data-group="style"] >> text=حماسة'), 'hamasa missing');
+    await page.screenshot({ path: path.join(SHOTS, '2-story.png'), fullPage: true });
+  });
+
+  console.log('\n3. Step 3: AI lyrics (OpenAI)');
+  mock.calls = [];
+  await test('lyrics are written by the AI and shown without [Verse] tags', async () => {
+    await fillStep2(page);
+    const text = await page.textContent('#lyrics');
+    assert(text.includes('يا أحمد يا ضو العين'), 'AI lyrics not shown: ' + text.slice(0, 60));
+    assert(!text.includes('[Verse]'), 'section tags visible to customer');
+    assert((await page.textContent('#ptitle')) === 'يا أحمد يا ضو العين', 'player title wrong');
+    await page.screenshot({ path: path.join(SHOTS, '3-preview.png'), fullPage: true });
+  });
+  await test('server sent the right details to OpenAI', async () => {
+    const c = mock.calls.find(x => x.url.startsWith('/v1/responses'));
+    assert(c, 'OpenAI not called');
+    assert(c.headers.authorization === 'Bearer test-openai', 'API key not sent');
+    assert(c.body.model === 'gpt-6.2-sol', 'model ' + c.body.model);
+    assert(c.body.instructions.includes('Sudanese'), 'rules missing');
+    for (const w of ['أَحْمَد', 'عرس', 'حماسة', 'رجالي', 'الكورة']) assert(c.body.input.includes(w), 'missing in brief: ' + w);
+  });
+  await test('customer can edit the lyrics', async () => {
+    await page.click('#edit');
+    await page.fill('#lyricsEdit', 'سطر جديد يا أحمد\nسطر تاني');
+    await page.click('#edit');
+    assert((await page.textContent('#lyrics')).startsWith('سطر جديد'), 'edit not saved');
+    assert((await page.textContent('#ptitle')) === 'سطر جديد يا أحمد', 'title not updated');
+  });
+  await test('"different melody" moves through the AI versions and stops after 2 free tries', async () => {
+    await page.click('#regen');
+    assert((await page.textContent('#lyrics')).includes('نسخة تانية'), 'version 2 not shown');
+    assert((await page.textContent('#left')) === '١', 'counter not ١');
+    await page.click('#regen');
+    assert((await page.textContent('#lyrics')).includes('نسخة تالتة'), 'version 3 not shown');
+    assert(await page.isDisabled('#regen'), 'button still active after free tries');
+  });
+
+  console.log('\n4. Song preview (ElevenLabs)');
+  mock.calls = [];
+  await test('play asks the server for a sung song and plays it', async () => {
+    await page.click('#play');
+    await page.waitForFunction(() => document.querySelector('#play').getAttribute('aria-label') === 'إيقاف', null, { timeout: 8000 });
+    await sleep(1200);
+    const prog = await page.$eval('#prog', e => parseFloat(e.style.width));
+    assert(prog > 0, 'progress bar did not move');
+  });
+  await test('song request uses Sudanese pronunciation spelling, hamasa style and a male voice', async () => {
+    const c = mock.calls.find(x => x.url.startsWith('/v1/music'));
+    assert(c, 'ElevenLabs not called');
+    assert(c.headers['xi-api-key'] === 'test-eleven', 'API key not sent');
+    const texts = c.body.composition_plan.chunks.map(k => k.text).join('\n');
+    const styles = c.body.composition_plan.chunks[1].positive_styles;
+    assert(texts.includes('نسخة تالتة'), 'current lyrics not sent');
+    assert(styles.includes('Sudanese hamasa praise song'), 'hamasa style missing');
+    assert(styles.includes('male lead vocal'), 'male voice missing');
+    assert(c.body.composition_plan.chunks[1].negative_styles.includes('Egyptian music'), 'negative styles missing');
+  });
+  await test('pause stops the song', async () => {
+    await page.click('#play');
+    assert(await page.getAttribute('#play', 'aria-label') === 'تشغيل', 'did not pause');
+  });
+  await test('Arabic ق→گ conversion is applied for the singer', async () => {
+    mock.calls = [];
+    await page.click('#edit'); await page.fill('#lyricsEdit', 'قلبي معاك يا أحمد\nهذا الفرح'); await page.click('#edit');
+    await page.click('#play');
+    await page.waitForFunction(() => document.querySelector('#play').getAttribute('aria-label') === 'إيقاف', null, { timeout: 8000 });
+    await page.click('#play');
+    const texts = mock.calls.find(x => x.url.startsWith('/v1/music')).body.composition_plan.chunks.map(k => k.text).join('\n');
+    assert(texts.includes('گلبي') && texts.includes('هدا'), 'spelling not converted: ' + texts.slice(0, 80));
+    assert((await page.textContent('#lyrics')).includes('قلبي'), 'customer should still see normal spelling');
+  });
+
+  console.log('\n5. Pay and share');
+  await test('pay shows the done screen with a WhatsApp share link', async () => {
+    await page.click('#pay');
+    assert(await page.isVisible('#s4'), 'done screen not shown');
+    const href = await page.getAttribute('#wa', 'href');
+    assert(href.startsWith('https://wa.me/?text='), 'bad WhatsApp link: ' + href);
+    assert(decodeURIComponent(href).includes('أغنية'), 'share message missing');
+    await page.screenshot({ path: path.join(SHOTS, '4-done.png'), fullPage: true });
+  });
+  await test('"make a new song" starts again from step 1', async () => {
+    await Promise.all([page.waitForNavigation(), page.click('#again')]);
+    assert(await page.isVisible('#s1'), 'not back at start');
+  });
+  await test('no JavaScript errors during the whole journey', async () => {
+    assert(!consoleErrors.length, consoleErrors.join(' | '));
+  });
+
+  console.log('\n6. When services fail');
+  await test('if OpenAI is down, template lyrics are used and the site keeps working', async () => {
+    mock.failOpenAI = true;
+    const p = await (await browser.newContext(phone)).newPage();
+    p.on('dialog', d => d.accept());
+    await p.goto(URL); await fillStep1(p); await fillStep2(p);
+    const text = await p.textContent('#lyrics');
+    assert(text.includes('أَحْمَد') && text.length > 20, 'no fallback lyrics');
+    mock.failOpenAI = false; await p.context().close();
+  });
+  await test('if ElevenLabs is down, a clear message shows and the demo tune plays', async () => {
+    mock.failMusic = true;
+    const p = await (await browser.newContext(phone)).newPage();
+    await p.goto(URL); await fillStep1(p); await fillStep2(p);
+    await p.click('#play');
+    await p.waitForFunction(() => document.querySelector('#pstatus').textContent.includes('مش متاحة'), null, { timeout: 8000 }).catch(() => {});
+    assert((await p.textContent('#pstatus')).includes('مش متاحة'), 'no failure message');
+    assert(await p.getAttribute('#play', 'aria-label') === 'إيقاف', 'demo tune did not start');
+    mock.failMusic = false; await p.context().close();
+  });
+  await test('opening index.html directly (no server) still works with the demo', async () => {
+    const p = await (await browser.newContext(phone)).newPage();
+    await p.goto('file://' + path.join(ROOT, 'index.html')); await fillStep1(p); await fillStep2(p);
+    await p.click('#play');
+    assert((await p.textContent('#pstatus')).includes('server.js'), 'no file-mode note');
+    await p.context().close();
+  });
+
+  console.log('\n7. Security and server');
+  await test('a name containing HTML code is shown as text, not run', async () => {
+    const p = await (await browser.newContext(phone)).newPage();
+    await p.goto(URL);
+    await fillStep1(p, '<img src=x onerror="window.__xss=1">');
+    assert(!(await p.evaluate(() => window.__xss)), 'injected code ran');
+    assert((await p.textContent('#s2title')).includes('<img'), 'name not shown as text');
+    await p.context().close();
+  });
+  await test('API keys never reach the browser', async () => {
+    const html = await (await fetch(URL)).text();
+    assert(!html.includes('test-openai') && !html.includes('test-eleven'), 'key found in page');
+  });
+  await test('server without keys answers 503 instead of crashing', async () => {
+    const a = await fetch(`http://localhost:${BARE_PORT}/api/lyrics`, { method: 'POST', body: '{}' });
+    const b = await fetch(`http://localhost:${BARE_PORT}/api/song`, { method: 'POST', body: '{}' });
+    assert(a.status === 503 && b.status === 503, `got ${a.status} and ${b.status}`);
+  });
+  await test('bad requests are refused cleanly (unknown page, broken data, oversized data)', async () => {
+    const nf = await fetch(URL + 'nope');
+    const bad = await fetch(URL + 'api/lyrics', { method: 'POST', body: 'not json' });
+    const big = await fetch(URL + 'api/song', { method: 'POST', body: JSON.stringify({ lyrics: 'ا'.repeat(30000) }) });
+    assert(nf.status === 404, 'unknown page ' + nf.status);
+    assert(bad.status === 500 && big.status === 500, `broken ${bad.status}, oversized ${big.status}`);
+    const still = await fetch(URL);
+    assert(still.status === 200, 'server died after bad requests');
+  });
+
+  await browser.close(); app.kill(); bare.kill(); mockSrv.close();
+  const failed = results.filter(r => !r.ok);
+  console.log(`\n${results.length - failed.length} of ${results.length} tests passed` + (failed.length ? `, ${failed.length} failed` : ''));
+  fs.writeFileSync(path.join(__dirname, 'results.json'), JSON.stringify(results, null, 2));
+  process.exit(failed.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });
