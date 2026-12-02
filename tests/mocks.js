@@ -31,6 +31,11 @@ function start(port, state) {
           return res.end(JSON.stringify({ output: [{ type: 'message', content: [{ type: 'output_text',
             text: 'Here you go: ' + JSON.stringify({ versions: VERSIONS }) }] }] }));
         }
+        if (req.url.startsWith('/v1/text-to-speech/')) {
+          if (state.failVoice) { res.writeHead(500); return res.end('mock tts down'); }
+          res.writeHead(200, { 'Content-Type': 'audio/wav' });
+          return res.end(wav(2));
+        }
         if (req.url.startsWith('/v1/music')) {
           if (state.failMusic) { res.writeHead(500); return res.end('mock elevenlabs down'); }
           res.writeHead(200, { 'Content-Type': 'audio/wav' });

@@ -134,7 +134,7 @@ textarea.lyrics-edit{font-size:16px;min-height:220px}
         <div class="track"><i id="prog"></i></div>
         <div class="times"><span id="cur">٠:٠٠</span><span>١:١٥</span></div>
         <div class="pstatus" id="pstatus" role="status"></div>
-        <label class="sing"><input type="checkbox" id="sing" checked> اسمع الكلمات بصوت قارئ عربي</label>
+        <label class="sing" id="singRow"><input type="checkbox" id="sing" checked> اسمع الكلمات بصوت سوداني</label>
       </div>
       <div class="card">
         <div class="chead"><span class="label">الكلمات</span><button class="small-btn" id="edit">عدّل الكلمات</button></div>
@@ -322,20 +322,27 @@ function eighth(i, t){
 const secPerEighth = () => 60 / TEMPO[state.style] / 2;
 const elapsed = () => state.playing ? Math.min(75, state.t + ctx.currentTime - startAt) : state.t;
 
-function speakLyrics(){
-  if (!$('sing').checked || !('speechSynthesis' in window) || state.t > 3) return;
-  const lines = $('lyrics').textContent.split('\n').filter(Boolean);
-  const voice = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
-  let k = 0;
-  const next = () => {
-    if (!state.playing || k >= lines.length) return;
-    const u = new SpeechSynthesisUtterance(lines[k++]);
-    u.lang = voice ? voice.lang : 'ar-SA'; if (voice) u.voice = voice;
-    u.rate = 0.85; u.pitch = state.voice === 'f' ? 1.3 : 0.8; u.volume = 1;
-    u.onend = () => { speakTimer = setTimeout(next, 1400); };
-    speechSynthesis.speak(u);
-  };
-  speakTimer = setTimeout(next, secPerEighth() * 16 * 1000);              // after the intro
+// Lyrics read aloud by a cloned Sudanese voice (ElevenLabs, via /api/speak). The phone's own
+// voices are Gulf/Egyptian/Classical, so we never fall back to them: no Sudanese voice = no reading.
+let voiceAudio = null, voiceFor = '';
+async function speakLyrics(){
+  if (!$('sing').checked || state.t > 3 || location.protocol === 'file:') return;
+  const text = $('lyrics').textContent, key = text + '|' + state.voice;
+  try {
+    if (!voiceAudio || voiceFor !== key) {
+      const r = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, voice: state.voice }) });
+      if (!r.ok) throw new Error(await r.text());
+      if (voiceAudio) URL.revokeObjectURL(voiceAudio.src);
+      voiceAudio = new Audio(URL.createObjectURL(await r.blob())); voiceFor = key;
+    }
+    if (!state.playing) return;
+    voiceAudio.currentTime = 0;
+    speakTimer = setTimeout(() => { if (state.playing) voiceAudio.play().catch(() => {}); }, secPerEighth() * 16 * 1000);
+  } catch (e) {
+    console.warn('Sudanese voice unavailable', e);
+    $('sing').checked = false; $('singRow').hidden = true;     // hide the option rather than use a wrong accent
+  }
 }
 function draw(){
   const t = elapsed();
@@ -348,7 +355,7 @@ function stop(){
   if (state.mode === 'real') { if (real) real.pause(); state.playing = false; drawReal(); return; }
   if (state.playing) state.t = elapsed();
   state.playing = false; clearInterval(state.timer); clearTimeout(speakTimer);
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (voiceAudio) voiceAudio.pause();
   if (master) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0, ctx.currentTime, 0.05); }
   draw();
 }
@@ -410,7 +417,6 @@ $('play').onclick = async () => {
   }
   state.mode = 'demo'; start();
 };
-if ('speechSynthesis' in window) speechSynthesis.getVoices(); // warm up voice list
 
 // --- edit / regenerate ---
 $('edit').onclick = () => {

@@ -48,6 +48,7 @@ async function fillStep2(page) {
   const mockSrv = await mocks.start(MOCK_PORT, mock);
   const app = await startApp(APP_PORT, {
     OPENAI_API_KEY: 'test-openai', ELEVENLABS_API_KEY: 'test-eleven',
+    ELEVENLABS_VOICE_ID_F: 'sudanese-f', ELEVENLABS_VOICE_ID_M: 'sudanese-m',
     OPENAI_BASE_URL: `http://localhost:${MOCK_PORT}`, ELEVENLABS_BASE_URL: `http://localhost:${MOCK_PORT}`
   });
   const bare = await startApp(BARE_PORT, { OPENAI_API_KEY: '', ELEVENLABS_API_KEY: '' });
@@ -184,6 +185,33 @@ async function fillStep2(page) {
     assert((await page.textContent('#lyrics')).includes('قلبي'), 'customer should still see normal spelling');
   });
 
+  console.log('\n4b. Spoken preview in a Sudanese voice');
+  await test('demo reading uses the cloned Sudanese voice (male voice ID for a male song), never the phone voice', async () => {
+    const p = await (await browser.newContext(phone)).newPage();
+    await p.addInitScript(() => { window.__phoneVoiceUsed = false; if (window.speechSynthesis) window.speechSynthesis.speak = () => { window.__phoneVoiceUsed = true; }; });
+    mock.failMusic = true; mock.calls = [];
+    await p.goto(URL); await fillStep1(p); await fillStep2(p);
+    await p.click('#play');
+    await p.waitForFunction(() => document.querySelector('#pstatus').textContent.includes('مش متاحة'), null, { timeout: 8000 });
+    await sleep(800);
+    const tts = mock.calls.find(x => x.url.startsWith('/v1/text-to-speech/'));
+    assert(tts, 'Sudanese voice not requested');
+    assert(tts.url.includes('sudanese-m'), 'wrong voice: ' + tts.url);
+    assert(tts.body.model_id === 'eleven_v4', 'model ' + tts.body.model_id);
+    assert(tts.body.text.includes('گلبي'), 'Sudanese spelling not applied to spoken text');
+    assert(!tts.body.text.includes('['), 'section tags sent to the voice');
+    assert(!(await p.evaluate(() => window.__phoneVoiceUsed)), 'phone voice was used');
+    mock.failMusic = false; await p.context().close();
+  });
+  await test('without a Sudanese voice set up, the reading option hides instead of using a wrong accent', async () => {
+    const p = await (await browser.newContext(phone)).newPage();
+    mock.failMusic = true; mock.failVoice = true;
+    await p.goto(URL); await fillStep1(p); await fillStep2(p);
+    await p.click('#play');
+    await p.waitForFunction(() => document.querySelector('#singRow').hidden, null, { timeout: 8000 });
+    mock.failMusic = false; mock.failVoice = false; await p.context().close();
+  });
+
   console.log('\n5. Pay and share');
   await test('pay shows the done screen with a WhatsApp share link', async () => {
     await page.click('#pay');
@@ -245,7 +273,8 @@ async function fillStep2(page) {
   await test('server without keys answers 503 instead of crashing', async () => {
     const a = await fetch(`http://localhost:${BARE_PORT}/api/lyrics`, { method: 'POST', body: '{}' });
     const b = await fetch(`http://localhost:${BARE_PORT}/api/song`, { method: 'POST', body: '{}' });
-    assert(a.status === 503 && b.status === 503, `got ${a.status} and ${b.status}`);
+    const c = await fetch(`http://localhost:${BARE_PORT}/api/speak`, { method: 'POST', body: '{}' });
+    assert(a.status === 503 && b.status === 503 && c.status === 503, `got ${a.status}, ${b.status}, ${c.status}`);
   });
   await test('bad requests are refused cleanly (unknown page, broken data, oversized data)', async () => {
     const nf = await fetch(URL + 'nope');

@@ -72,6 +72,27 @@ async function makeLyrics(b) {
   return versions;
 }
 
+// ---------- Spoken preview in a cloned Sudanese voice (ElevenLabs Text to Speech) ----------
+// No ready-made Sudanese voice exists in the big TTS services, so you clone a real Sudanese
+// speaker (with written consent) in ElevenLabs and put the voice IDs here.
+const VOICE_F = process.env.ELEVENLABS_VOICE_ID_F || process.env.ELEVENLABS_VOICE_ID;
+const VOICE_M = process.env.ELEVENLABS_VOICE_ID_M || process.env.ELEVENLABS_VOICE_ID;
+const TTS_MODEL = process.env.ELEVENLABS_TTS_MODEL || 'eleven_v4';
+
+async function speak({ text, voice }) {
+  const id = voice === 'm' ? VOICE_M : VOICE_F;
+  if (!id) { const e = new Error('No Sudanese voice ID set (ELEVENLABS_VOICE_ID_F / _M)'); e.status = 503; throw e; }
+  const clean = toSudaneseSound(String(text || '')).split('\n').filter(l => l.trim() && !/^\[/.test(l)).join('\n').slice(0, 1500);
+  if (!clean) throw new Error('no text');
+  const res = await fetch((process.env.ELEVENLABS_BASE_URL || 'https://api.elevenlabs.io') + '/v1/text-to-speech/' + encodeURIComponent(id) + '?output_format=mp3_44100_128', {
+    method: 'POST',
+    headers: { 'xi-api-key': KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: clean, model_id: TTS_MODEL })
+  });
+  if (!res.ok) throw new Error('ElevenLabs TTS ' + res.status + ': ' + (await res.text()).slice(0, 500));
+  return { audio: Buffer.from(await res.arrayBuffer()), type: res.headers.get('content-type') || 'audio/mpeg' };
+}
+
 function plan({ lyrics, style, voice }) {
   const lines = toSudaneseSound(lyrics || '').split('\n').map(s => s.trim()).filter(s => s && !/^\[/.test(s)).slice(0, 16);
   if (!lines.length) throw new Error('no lyrics');
@@ -106,6 +127,13 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
       return res.end(JSON.stringify({ versions }));
     }
+    if (req.method === 'POST' && req.url === '/api/speak') {
+      if (!KEY || !(VOICE_F || VOICE_M)) { res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Sudanese voice is not set up on the server'); }
+      let raw = ''; for await (const c of req) { raw += c; if (raw.length > 20000) throw new Error('request too large'); }
+      const { audio, type } = await speak(JSON.parse(raw));
+      res.writeHead(200, { 'Content-Type': type, 'Content-Length': audio.length });
+      return res.end(audio);
+    }
     if (req.method === 'POST' && req.url === '/api/song') {
       if (!KEY) { res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('ELEVENLABS_API_KEY is not set on the server'); }
       let raw = ''; for await (const c of req) { raw += c; if (raw.length > 20000) throw new Error('request too large'); }
@@ -120,6 +148,6 @@ http.createServer(async (req, res) => {
     res.writeHead(404); res.end('not found');
   } catch (e) {
     console.error(e);
-    res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(String(e.message || e));
+    res.writeHead(e.status || 500, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(String(e.message || e));
   }
 }).listen(PORT, () => console.log('أغنيتك running on http://localhost:' + PORT + (KEY ? '' : '  (no ElevenLabs key: demo tune only)') + (OPENAI_KEY ? '' : '  (no OpenAI key: template lyrics only)')));
