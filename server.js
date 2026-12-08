@@ -63,7 +63,7 @@ Rules:
 9. Length: about 2–3 minutes when sung (16–24 lines).
 Return ONLY JSON, no other text: {"versions": ["lyrics 1", "lyrics 2", "lyrics 3"]} — three clearly different versions, each with a different rhyme.`;
 
-const QUESTION_RULES = `You help a customer give personal details for a Sudanese gift song. Read what they wrote and ask exactly 3 short, warm follow-up questions in Sudanese Arabic dialect that would bring out specific, song-worthy details they have NOT given yet (a habit, a funny moment, how others describe the person, a place, a sound, a smell). Use the person's name. Never ask for addresses, phone numbers, money, health, religion, tribe or politics.
+const QUESTION_RULES = `You help a customer give personal details for a Sudanese gift song. Read what they wrote and ask exactly 3 short, warm follow-up questions in Sudanese Arabic dialect that would bring out specific, song-worthy details they have NOT given yet (a habit, a funny moment, how others describe the person, a place, a sound, a smell). Use the person's name, and match the grammar to their gender (هو/هي) given in the details. Never ask for addresses, phone numbers, money, health, religion, tribe or politics.
 Return ONLY JSON: {"questions": ["...", "...", "..."]}`;
 
 const clip = (v, n) => String(v || '').trim().slice(0, n);

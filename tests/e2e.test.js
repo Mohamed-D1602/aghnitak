@@ -162,6 +162,26 @@ async function fillStep2(page) {
     await page.click('#back');
   });
 
+  await test('choosing "هي" switches every label and quality to the feminine form', async () => {
+    const p = await (await browser.newContext(phone)).newPage();
+    await p.goto(URL);
+    await p.fill('#name', 'سَلْمى');
+    await p.click('[data-group="gender"] >> text="هي"');
+    await p.click('[data-group="rel"] >> text=صاحبي/صاحبتي');
+    await p.click('[data-group="occ"] >> text=تخريج');
+    await p.click('[data-next="2"]');
+    const t = await p.textContent('#s2');
+    for (const w of ['أكتر صفاتها', 'بتقولها', 'أول ذكرى معاها', 'حاجات بتحبها', 'حلّتها أو مدينتها', 'بتتمنى ليها', 'كريمة', 'شاطرة ومجتهدة'])
+      assert(t.includes(w), 'missing feminine wording: ' + w);
+    for (const w of ['أكتر صفاته (', 'بيحبها', 'بيقولها'])
+      assert(!t.includes(w), 'masculine wording left: ' + w);
+    assert((await p.getAttribute('#wish', 'placeholder')).includes('ليها'), 'placeholder not feminine');
+    assert((await p.textContent('#s2title')).includes('عنها'), 'title not feminine');
+    await p.click('#back'); await p.click('[data-group="gender"] >> text="هو"'); await p.click('[data-next="2"]');
+    assert((await p.textContent('#s2')).includes('أكتر صفاته ('), 'did not switch back to masculine');
+    await p.context().close();
+  });
+
   console.log('\n3. Step 3: AI lyrics (OpenAI)');
   mock.calls = [];
   await test('lyrics are written by the AI and shown without [Verse] tags', async () => {
