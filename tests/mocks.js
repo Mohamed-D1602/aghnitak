@@ -28,8 +28,11 @@ function start(port, state) {
         if (req.url.startsWith('/v1/responses')) {
           if (state.failOpenAI) { res.writeHead(500); return res.end('mock openai down'); }
           res.writeHead(200, { 'Content-Type': 'application/json' });
+          const payload = /\{"questions"/.test(parsed.instructions || '')
+            ? { questions: ['شنو أكتر حاجة بتضحّك أحمد؟', 'أصحابو بيوصفوه كيف؟', 'وين أحلى مكان بيحب يقعد فيه؟'] }
+            : { versions: VERSIONS };
           return res.end(JSON.stringify({ output: [{ type: 'message', content: [{ type: 'output_text',
-            text: 'Here you go: ' + JSON.stringify({ versions: VERSIONS }) }] }] }));
+            text: 'Here you go: ' + JSON.stringify(payload) }] }] }));
         }
         if (req.url.startsWith('/v1/text-to-speech/')) {
           if (state.failVoice) { res.writeHead(500); return res.end('mock tts down'); }

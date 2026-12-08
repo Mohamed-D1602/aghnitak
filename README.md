@@ -20,7 +20,9 @@ Keys stay on the server and never reach the browser. Never commit them: put them
 
 | Part | File | What it does |
 | --- | --- | --- |
-| Site | `index.html` | Three steps: details → story and style → lyrics, preview, pay; WhatsApp sharing |
+| Site | `index.html` | Four steps: the person and occasion → the story (qualities, phrases, memories, places, names, AI follow-up questions, story-strength meter) → the music (style, mood, tempo, voice) → lyrics, preview, order; WhatsApp sharing |
+| Orders | `server.js` → `/api/order`, `/s/<id>`, `/admin` | Saves every order with all details; creates a shareable song page; `/admin` (password: `ADMIN_PASSWORD`) lists orders with the full brief for making songs by hand |
+| Follow-up questions | `server.js` → `/api/questions` | ChatGPT asks 3 personal questions to bring out more song-worthy details |
 | Lyrics | `server.js` → `/api/lyrics` | OpenAI Responses API writes 3 versions in Sudanese dialect |
 | Song | `server.js` → `/api/song` | ElevenLabs Music sings the lyrics; ق→گ, ث→ت, ذ→د spelling for Sudanese pronunciation |
 | Spoken preview | `server.js` → `/api/speak` | Reads the lyrics in a **cloned Sudanese voice** (ElevenLabs Text to Speech). The phone's built-in voices are never used, because none of them is Sudanese |
@@ -37,11 +39,11 @@ No major text-to-speech service offers a Sudanese Arabic voice, so the app uses 
 
 Without a voice ID the reading option is hidden rather than using a wrong accent. `ELEVENLABS_TTS_MODEL` defaults to `eleven_v4`.
 
-Optional settings: `OPENAI_MODEL` (default `gpt-6.2-sol`), `MUSIC_MODEL` (default `music_v2`), `PORT`.
+Optional settings: `ADMIN_PASSWORD` (opens /admin), `DATA_DIR` (where orders and songs are saved, default `./data`), `OPENAI_MODEL` (default `gpt-6.2-sol`), `MUSIC_MODEL` (default `music_v2`), `PORT`.
 
 ## Tests
 
-29 end-to-end tests on a phone-sized browser, using stand-ins for OpenAI and ElevenLabs (no cost, no keys):
+35 end-to-end tests on a phone-sized browser, using stand-ins for OpenAI and ElevenLabs (no cost, no keys):
 
 ```bash
 npm install

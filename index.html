@@ -48,6 +48,12 @@ footer{position:sticky;bottom:0;padding:12px 20px 22px;background:var(--bg);bord
 .times{display:flex;justify-content:space-between;font-size:12px;color:#D9C6AE}
 .pstatus{font-size:13px;color:#F3D9A4;line-height:1.5}.pstatus:empty{display:none}
 .play:disabled{opacity:.6;cursor:wait}
+.opt{font-weight:400;font-size:12px;color:var(--muted)}
+textarea.short{min-height:84px}
+.meter{background:#fff;border:1.5px solid #EADCC8;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.meter-top{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.meter-bar{height:8px;background:#EADCC8;border-radius:8px}.meter-bar i{display:block;height:8px;width:5%;background:var(--accent);border-radius:8px;transition:width .3s}
+.aiq{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .sing{display:flex;align-items:center;gap:8px;font-size:13px;color:#D9C6AE;min-height:44px;cursor:pointer}
 .sing input{width:22px;height:22px;padding:0;accent-color:var(--gold)}
 .card{background:#fff;border:1.5px solid #EADCC8;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -69,19 +75,27 @@ textarea.lyrics-edit{font-size:16px;min-height:220px}
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1A14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
     </button>
     <div class="logo" id="logo">أغنيتك</div>
-    <div class="pill" id="step-pill">الخطوة ١ من ٣</div>
+    <div class="pill" id="step-pill">الخطوة ١ من ٤</div>
   </header>
-  <div class="bar"><i id="bar" style="width:33%"></i></div>
+  <div class="bar"><i id="bar" style="width:25%"></i></div>
 
-  <!-- STEP 1 -->
+  <!-- STEP 1: the person and the occasion -->
   <section id="s1">
     <main>
       <h1>أغنية باسم الزول العزيز عليك</h1>
-      <p class="lead">شوف الكلمات واسمع جزء من الأغنية مجاناً — وما تدفع إلا لو عجبتك.</p>
+      <p class="lead">كل ما تحكي لينا أكتر، كل ما الأغنية تطلع أحلى وأقرب ليه.</p>
       <div class="field">
         <label class="label" for="name">الأغنية لمنو؟</label>
         <input id="name" placeholder="اكتب الاسم… مثلاً: سَلْمى" autocomplete="off">
-        <span class="hint">أضف التشكيل عشان الاسم يتغنّى صاح</span>
+        <span class="hint">أضف التشكيل عشان الاسم يتغنّى صاح (مثلاً: أَحْمَد، سَلْمَى)</span>
+      </div>
+      <div class="field">
+        <label class="label" for="nick">اسم الدلع أو اللقب <span class="opt">(اختياري)</span></label>
+        <input id="nick" placeholder="مثلاً: حمودي، سلسبيل، أبو الشباب" autocomplete="off">
+      </div>
+      <div class="field">
+        <span class="label">هو ولا هي؟</span>
+        <div class="grid2" data-group="gender"></div>
       </div>
       <div class="field">
         <span class="label">علاقتك بيه/بيها</span>
@@ -91,34 +105,99 @@ textarea.lyrics-edit{font-size:16px;min-height:220px}
         <span class="label">المناسبة</span>
         <div class="wrap" data-group="occ"></div>
       </div>
+      <div class="field" id="occDetailRow" hidden>
+        <label class="label" for="occDetail" id="occDetailLabel"></label>
+        <input id="occDetail" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="label" for="from">الأغنية من منو؟ <span class="opt">(اختياري)</span></label>
+        <input id="from" placeholder="مثلاً: من أختك فاطمة، من أولادك، من شلة الجامعة" autocomplete="off">
+      </div>
       <div class="err" id="err1" role="alert"></div>
     </main>
     <footer><button class="cta" data-next="2">التالي: حكايتكم</button></footer>
   </section>
 
-  <!-- STEP 2 -->
+  <!-- STEP 2: the story -->
   <section id="s2" hidden>
     <main>
       <h1 id="s2title">احكي لينا عنه</h1>
+      <div class="meter" aria-live="polite"><div class="meter-top"><span>قوة الحكاية</span><span id="meterText">ضعيفة</span></div><div class="meter-bar"><i id="meterBar"></i></div><span class="hint" id="meterTip">أضف تفاصيل حقيقية: الأغنية بتطلع خاصة بيه هو بس.</span></div>
       <div class="field">
-        <label class="label" for="story">ذكرياتكم، كلامه، الحاجات البيحبها</label>
-        <textarea id="story" placeholder="اتلاقينا في جامعة الخرطوم… بتحب الشاي باللبن بالليل، ودايماً تقول «يا زول إنت ما بتتغيّر»"></textarea>
+        <span class="label">أكتر صفاته <span class="opt">(اختار لحدي ٥)</span></span>
+        <div class="wrap" data-group="qual" data-multi="5"></div>
+      </div>
+      <div class="field">
+        <label class="label" for="phrase">كلمة أو جملة دايماً بيقولها</label>
+        <input id="phrase" class="detail" placeholder="مثلاً: «يا زول إنت ما بتتغيّر» أو «الله كريم»" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="label" for="memory">كيف اتعرفتو، أو أول ذكرى معاه</label>
+        <textarea id="memory" class="detail short" placeholder="اتلاقينا في جامعة الخرطوم سنة ٢٠١٥…"></textarea>
+      </div>
+      <div class="field">
+        <label class="label" for="moment">موقف ما بتنساهو</label>
+        <textarea id="moment" class="detail short" placeholder="يوم وقف معاي لمّن… / يوم ضحكنا لحدي ما…"></textarea>
+      </div>
+      <div class="field">
+        <label class="label" for="loves">حاجات بيحبها</label>
+        <input id="loves" class="detail" placeholder="أكل، مكان، فريق، هواية… مثلاً: الشاي باللبن، النيل، الهلال" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="label" for="hometown">حلّته أو مدينته</label>
+        <input id="hometown" class="detail" placeholder="مثلاً: العمارات، أمدرمان، مدني، بورتسودان" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="label" for="names">أسماء تانية تحب تجي في الأغنية</label>
+        <input id="names" class="detail" placeholder="مثلاً: أمو آمنة، أولادو عمر وريم" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="label" for="wish">شنو بتتمنى ليه</label>
+        <input id="wish" class="detail" placeholder="مثلاً: يتم ليهو فرحو، يرجع للبلد بالسلامة" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="label" for="story">أي حاجة تانية <span class="opt">(اختياري)</span></label>
+        <textarea id="story" class="detail short" placeholder="أي تفاصيل تانية بتحب تضيفها"></textarea>
         <button class="ghost" type="button" id="voice">🎙 أو سجّل رسالة صوتية</button>
       </div>
+      <div class="field">
+        <button class="ghost" type="button" id="askMore">✦ اسألني أسئلة تخلي الأغنية أحلى</button>
+        <div id="aiQs"></div>
+      </div>
+      <div class="field">
+        <label class="label" for="avoid">حاجات ما عايزها في الأغنية <span class="opt">(اختياري)</span></label>
+        <input id="avoid" placeholder="مثلاً: ما تذكر الغربة، ما تذكر اسم الوالد" autocomplete="off">
+      </div>
+      <div class="err" id="err2" role="alert"></div>
+    </main>
+    <footer><button class="cta" data-next="3">التالي: الموسيقى</button></footer>
+  </section>
+
+  <!-- STEP 3: the music -->
+  <section id="s5" hidden>
+    <main>
+      <h1>اختار روح الأغنية</h1>
       <div class="field">
         <span class="label">نوع الأغنية</span>
         <div class="grid2" data-group="style"></div>
       </div>
       <div class="field">
+        <span class="label">الإحساس</span>
+        <div class="wrap" data-group="mood"></div>
+      </div>
+      <div class="field">
+        <span class="label">الإيقاع</span>
+        <div class="grid3" data-group="tempo"></div>
+      </div>
+      <div class="field">
         <span class="label">الصوت</span>
         <div class="grid2" data-group="voice"></div>
       </div>
-      <div class="err" id="err2" role="alert"></div>
     </main>
-    <footer><button class="cta" data-next="3">اكتب لي الكلمات ✦</button></footer>
+    <footer><button class="cta" data-next="4">اكتب لي الكلمات ✦</button></footer>
   </section>
 
-  <!-- STEP 3 -->
+  <!-- STEP 4: lyrics and preview -->
   <section id="s3" hidden>
     <main>
       <div class="player">
@@ -156,44 +235,136 @@ textarea.lyrics-edit{font-size:16px;min-height:220px}
       <h1>أغنيتك جاهزة!</h1>
       <p class="lead" style="margin:0" id="doneText"></p>
       <a class="wa" id="wa" target="_blank" rel="noopener">شارك في واتساب</a>
+      <a class="outline" id="songLink" target="_blank" rel="noopener" hidden style="display:flex;align-items:center;justify-content:center;text-decoration:none">افتح صفحة الأغنية</a>
       <button class="outline" id="again">اعمل أغنية جديدة</button>
     </main>
   </section>
 
-  <div class="demo">نسخة تجريبية: اللحن مولّد في المتصفح والكلمات مقروءة مش مغنّاة. الغناء الحقيقي جاي مع خدمة الموسيقى. الدفع تجريبي.</div>
+  <div class="demo">نسخة تجريبية: الدفع غير مفعّل بعد، وما في أي مبلغ بيتخصم.</div>
 </div>
 
 <script>
 const OPTIONS = {
-  rel:   [['mum','أمي'],['wife','زوجتي'],['fiance','خطيبتي'],['husband','زوجي'],['sib','أخوي/أختي'],['friend','صاحبي']],
-  occ:   [['wedding','عرس'],['engage','خطوبة'],['bday','عيد ميلاد'],['eid','العيد'],['grad','تخريج'],['ghurba','حنين وغربة'],['mother','عيد الأم']],
+  gender: [['m','هو'],['f','هي']],
+  rel:   [['mum','أمي'],['dad','أبوي'],['wife','زوجتي'],['husband','زوجي'],['fiance','خطيبتي'],['fiancem','خطيبي'],
+          ['son','ولدي'],['daughter','بتي'],['brother','أخوي'],['sister','أختي'],['friend','صاحبي/صاحبتي'],['grand','حبوبتي/جدي'],
+          ['self','لي نفسي'],['other','زول عزيز']],
+  occ:   [['wedding','عرس'],['engage','خطوبة'],['bday','عيد ميلاد'],['eid','العيد'],['grad','تخريج'],['newborn','مولود'],
+          ['success','نجاح أو ترقية'],['ghurba','حنين وغربة'],['mother','عيد الأم'],['love','حب ساي'],['thanks','شكر وتقدير']],
+  qual:  [['generous','كريم'],['brave','شجاع'],['tender','حنين'],['kind','طيب القلب'],['funny','ضحوك ونّاس'],['dutiful','بار بأهله'],
+          ['smart','شاطر ومجتهد'],['patient','صبور'],['beautiful','جميل/جميلة'],['support','سند'],['humble','متواضع'],['romantic','رومانسي'],['strong','قوي'],['pious','متديّن']],
   style: [['haqiba','حقيبة','طرب زمن الفن الجميل'],['seera','أغاني السيرة','للعرس والزفّة'],['dalooka','دلوكة','إيقاع البنات والفرح'],['pop','بوب سوداني','حديث وخفيف'],['hamasa','حماسة','مدح وفخر بالدلوكة']],
+  mood:  [['joy','فرح'],['pride','حماسة وفخر'],['longing','حنين وشوق'],['romance','رومانسي'],['fun','مرح وضحك'],['calm','هادي ودافي']],
+  tempo: [['slow','هادي'],['mid','متوسط'],['fast','سريع']],
   voice: [['f','صوت نسائي'],['m','صوت رجالي']]
 };
-const state = { step:1, rel:null, occ:null, style:'seera', voice:'f', regen:2, variant:0, playing:false, t:0, timer:null };
+// relationship → likely gender (the customer can still change it)
+const REL_GENDER = { mum:'f', wife:'f', fiance:'f', daughter:'f', sister:'f', dad:'m', husband:'m', fiancem:'m', son:'m', brother:'m' };
+// occasion → extra question shown under the occasions
+const OCC_DETAIL = {
+  wedding: ['اسم العريس أو العروس التاني', 'مثلاً: العريس أحمد'],
+  engage:  ['اسم الخطيب أو الخطيبة', 'مثلاً: خطيبها عمر'],
+  grad:    ['التخصص والجامعة', 'مثلاً: طب، جامعة الخرطوم'],
+  newborn: ['اسم المولود', 'مثلاً: يوسف'],
+  success: ['النجاح شنو؟', 'مثلاً: ترقية لمدير، نجح في الشهادة'],
+  bday:    ['كم سنة؟', 'مثلاً: ٣٠ سنة'],
+  ghurba:  ['هو وين، والأهل وين؟', 'مثلاً: هو في لندن، والأهل في الخرطوم']
+};
+const state = { step:1, gender:null, rel:null, occ:null, qual:[], style:'seera', mood:'joy', tempo:'mid', voice:'f',
+  regen:2, variant:0, playing:false, t:0, timer:null, aiQs:[] };
 const $ = id => document.getElementById(id);
 const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
+function paint(g){
+  document.querySelectorAll(`[data-group="${g}"] .chip`).forEach(c => {
+    const v = c.dataset.v;
+    c.setAttribute('aria-pressed', Array.isArray(state[g]) ? state[g].includes(v) : state[g] === v);
+  });
+}
+function pick(g, id){
+  const box = document.querySelector(`[data-group="${g}"]`), max = +box.dataset.multi || 0;
+  if (max) {
+    const a = state[g], i = a.indexOf(id);
+    if (i >= 0) a.splice(i, 1); else if (a.length < max) a.push(id);
+  } else state[g] = id;
+  if (g === 'rel' && REL_GENDER[id]) { state.gender = REL_GENDER[id]; paint('gender'); }
+  if (g === 'occ') {
+    const d = OCC_DETAIL[id];
+    $('occDetailRow').hidden = !d;
+    if (d) { $('occDetailLabel').textContent = d[0]; $('occDetail').placeholder = d[1]; }
+    if (id === 'wedding' || id === 'engage') { state.style = state.style || 'seera'; }
+  }
+  paint(g); meter();
+}
 // build chip groups
 document.querySelectorAll('[data-group]').forEach(box => {
   const g = box.dataset.group;
   OPTIONS[g].forEach(([id,label,sub]) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip' + (sub ? ' big' : '');
+    b.type = 'button'; b.className = 'chip' + (sub ? ' big' : ''); b.dataset.v = id;
     b.textContent = label;
     if (sub) { const s = document.createElement('small'); s.textContent = sub; b.appendChild(s); }
-    b.setAttribute('aria-pressed', state[g] === id);
-    b.onclick = () => { state[g] = id; box.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); };
+    b.onclick = () => pick(g, id);
     box.appendChild(b);
   });
+  paint(g);
 });
 
+// Everything the customer told us, sent to the lyrics writer.
+const val = id => ($(id) && $(id).value || '').trim();
+function details(){
+  return {
+    name: val('name'), nickname: val('nick'), gender: state.gender, relation: state.rel, occasion: state.occ,
+    occasionDetail: $('occDetailRow').hidden ? '' : val('occDetail'), from: val('from'),
+    qualities: state.qual.map(q => label('qual', q)), phrase: val('phrase'), memory: val('memory'), moment: val('moment'),
+    loves: val('loves'), hometown: val('hometown'), names: val('names'), wish: val('wish'), story: val('story'), avoid: val('avoid'),
+    answers: state.aiQs.map((q, i) => ({ q, a: val('aiq' + i) })).filter(x => x.a),
+    style: state.style, mood: state.mood, tempo: state.tempo, voice: state.voice
+  };
+}
+// "Story strength": encourages real details, which make the song personal.
+function meter(){
+  if (!$('meterBar')) return;
+  const d = details();
+  const score = [d.qualities.length > 0, d.phrase, d.memory, d.moment, d.loves, d.hometown, d.names, d.wish, d.story, d.nickname, d.occasionDetail, d.answers.length > 0]
+    .filter(Boolean).length;
+  const pct = Math.min(100, Math.round(score / 8 * 100));
+  $('meterBar').style.width = Math.max(5, pct) + '%';
+  $('meterText').textContent = pct >= 75 ? 'ممتازة ✦' : pct >= 40 ? 'كويسة' : 'ضعيفة';
+  $('meterTip').textContent = pct >= 75 ? 'تمام! الأغنية حتطلع خاصة بيه شديد.' : 'كل تفصيلة حقيقية (كلمة بيقولها، موقف، مكان) بتخلي الأغنية أحلى.';
+}
+document.addEventListener('input', e => { if (e.target.matches('input, textarea')) meter(); });
+
+// AI follow-up questions based on what was written so far
+$('askMore').onclick = async () => {
+  const btn = $('askMore'); btn.disabled = true; btn.textContent = 'جارِ التفكير في أسئلة…';
+  let qs = null;
+  try {
+    if (location.protocol === 'file:') throw new Error('no server');
+    const r = await fetch('/api/questions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(details()) });
+    if (!r.ok) throw new Error(await r.text());
+    qs = (await r.json()).questions;
+  } catch (e) {
+    const n = val('name') || 'الزول';
+    qs = [`شنو أكتر حاجة بتفرّح ${n}؟`, `لو حتوصف ${n} بكلمة واحدة، تكون شنو وليه؟`, `في حاجة ${n} عملها ليك وما بتنساها؟`];
+  }
+  state.aiQs = qs.slice(0, 3);
+  const box = $('aiQs'); box.textContent = '';
+  state.aiQs.forEach((q, i) => {
+    const w = document.createElement('div'); w.className = 'aiq';
+    const l = document.createElement('label'); l.className = 'label'; l.htmlFor = 'aiq' + i; l.textContent = q;
+    const inp = document.createElement('input'); inp.id = 'aiq' + i; inp.autocomplete = 'off';
+    w.append(l, inp); box.appendChild(w);
+  });
+  btn.disabled = false; btn.textContent = '✦ أسئلة تانية';
+};
+
 const label = (g,id) => (OPTIONS[g].find(o => o[0] === id) || [])[1] || '';
-const feminine = () => ['mum','wife','fiance','mother'].includes(state.rel);
+const feminine = () => state.gender === 'f';
 
 // --- lyric templates (demo stand-in for the AI lyrics service) ---
 function memoryLine(){
-  const s = $('story').value.trim();
+  const s = [val('phrase'), val('memory'), val('moment'), val('loves'), val('story')].find(Boolean) || '';
   if (!s) return feminine() ? 'ذكرياتنا الحلوة في قلبي ما بتنتهي' : 'ذكرياتنا الحلوة في قلبي ما بتنتهي';
   const first = s.split(/[.،,\n…]/).map(x => x.trim()).filter(Boolean)[0] || s;
   return first.length > 48 ? first.slice(0,48) + '…' : first;
@@ -204,8 +375,7 @@ const firstLine = t => String(t).split('\n').find(l => l.trim()) || '';
 async function fetchLyrics(){
   if (location.protocol === 'file:') return null;
   const r = await fetch('/api/lyrics', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: $('name').value.trim(), relation: state.rel, occasion: state.occ,
-      style: state.style, voice: state.voice, story: $('story').value.trim() }) });
+    body: JSON.stringify(details()) });
   if (!r.ok) throw new Error(await r.text());
   return (await r.json()).versions.map(cleanLyrics);
 }
@@ -238,23 +408,26 @@ function lyrics(){
 // --- navigation ---
 function go(step){
   state.step = step;
-  ['s1','s2','s3','s4'].forEach((id,i) => $(id).hidden = (i+1) !== step);
-  $('back').hidden = step === 1 || step === 4;
-  $('logo').hidden = step !== 1 && step !== 4;
-  $('step-pill').textContent = step === 4 ? 'تم ✓' : 'الخطوة ' + AR(step) + ' من ٣';
-  $('bar').style.width = (step >= 3 ? 100 : step * 33) + '%';
+  ['s1','s2','s5','s3','s4'].forEach((id,i) => $(id).hidden = (i+1) !== step);
+  $('back').hidden = step === 1 || step === 5;
+  $('logo').hidden = step !== 1 && step !== 5;
+  $('step-pill').textContent = step === 5 ? 'تم ✓' : 'الخطوة ' + AR(step) + ' من ٤';
+  $('bar').style.width = Math.min(100, step * 25) + '%';
   window.scrollTo(0,0);
-  if (step !== 3) stop();
+  if (step !== 4) stop();
 }
 document.querySelectorAll('[data-next]').forEach(b => b.onclick = async () => {
   const to = +b.dataset.next;
   if (to === 2) {
     if (!$('name').value.trim()) return $('err1').textContent = 'اكتب الاسم أول.';
+    if (!state.gender) return $('err1').textContent = 'اختار هو ولا هي.';
     if (!state.rel || !state.occ) return $('err1').textContent = 'اختار العلاقة والمناسبة.';
     $('err1').textContent = '';
-    $('s2title').textContent = 'احكي لينا عن ' + $('name').value.trim();
+    $('s2title').textContent = (feminine() ? 'احكي لينا عنها: ' : 'احكي لينا عنه: ') + $('name').value.trim();
+    meter();
   }
-  if (to === 3) {
+  if (to === 3 && state.occ === 'wedding' && state.style === 'seera' && state.gender === 'm') { state.style = 'hamasa'; paint('style'); state.mood = 'pride'; paint('mood'); }
+  if (to === 4) {
     const label3 = b.textContent;
     b.disabled = true; b.textContent = 'جارِ كتابة الكلمات… ✍';
     state.ai = null; state.variant = 0;
@@ -262,7 +435,7 @@ document.querySelectorAll('[data-next]').forEach(b => b.onclick = async () => {
     b.disabled = false; b.textContent = label3;
     $('lyrics').textContent = lyrics();
     $('ptitle').textContent = firstLine($('lyrics').textContent);
-    $('psub').textContent = label('style',state.style) + ' · ' + label('voice',state.voice) + ' · معاينة ٧٥ ثانية';
+    $('psub').textContent = label('style',state.style) + ' · ' + label('mood',state.mood) + ' · ' + label('voice',state.voice);
     state.t = 0; draw();
   }
   go(to);
@@ -378,7 +551,7 @@ function start(){
 // --- real AI singing via the server (/api/song → ElevenLabs Music) ---
 let real = null, realFor = '';
 const setStatus = s => $('pstatus').textContent = s;
-const songKey = () => [$('lyrics').textContent, state.style, state.voice, state.variant].join('|');
+const songKey = () => [$('lyrics').textContent, state.style, state.voice, state.mood, state.tempo].join('|');
 function drawReal(){
   if (!real) return;
   const t = real.currentTime || 0, d = real.duration || 75;
@@ -393,9 +566,10 @@ async function fetchSong(){
   if (real && realFor === key) return real;
   setStatus('جارِ تلحين وغناء أغنيتك… ممكن ياخد دقيقة أو دقيقتين');
   const r = await fetch('/api/song', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ lyrics: $('lyrics').textContent, style: state.style, voice: state.voice, occasion: state.occ }) });
+    body: JSON.stringify({ lyrics: $('lyrics').textContent, style: state.style, voice: state.voice, occasion: state.occ, mood: state.mood, tempo: state.tempo }) });
   if (!r.ok) throw new Error(await r.text());
   if (real) { real.pause(); URL.revokeObjectURL(real.src); }
+  state.songId = r.headers.get('X-Song-Id') || '';
   real = new Audio(URL.createObjectURL(await r.blob())); realFor = key;
   real.ontimeupdate = drawReal; real.onended = drawReal; real.onpause = drawReal;
   setStatus(''); return real;
@@ -435,12 +609,23 @@ $('regen').onclick = () => {
 };
 
 // --- pay (demo) + share ---
-$('pay').onclick = () => {
-  const n = $('name').value.trim();
-  $('doneText').textContent = 'أغنية «' + $('ptitle').textContent + '» لـ' + n + ' اتعملت. أرسلها ليه/ليها هسي.';
-  const link = location.href.split('#')[0] + '#song-demo';
+// Saves the order on the server (so you can see every detail in /admin) and creates a song page to share.
+$('pay').onclick = async () => {
+  const n = val('name'), btn = $('pay');
+  let link = location.href.split('#')[0] + '#song-demo';
+  btn.disabled = true;
+  try {
+    if (location.protocol === 'file:') throw new Error('no server');
+    const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...details(), lyrics: $('lyrics').textContent, songId: state.songId || '' }) });
+    if (!r.ok) throw new Error(await r.text());
+    link = new URL((await r.json()).url, location.href).href;
+  } catch (e) { console.warn('order not saved', e); }
+  btn.disabled = false;
+  $('doneText').textContent = 'أغنية «' + $('ptitle').textContent + '» لـ' + n + ' اتعملت. أرسلها ' + (feminine() ? 'ليها' : 'ليه') + ' هسي.';
   $('wa').href = 'https://wa.me/?text=' + encodeURIComponent('عملت ليك أغنية سودانية باسمك 🎶 اسمعها هنا: ' + link);
-  go(4);
+  $('songLink').href = link; $('songLink').hidden = link.includes('#song-demo');
+  go(5);
 };
 $('again').onclick = () => location.reload();
 </script>

@@ -1,9 +1,11 @@
 // Full end-to-end test of أغنيتك: runs the real server against mock OpenAI/ElevenLabs
 // and drives the site in a phone-sized headless browser.
 // Run from the project folder:  node tests/e2e.test.js   (needs: npm i playwright && npx playwright install chromium)
-const { spawn } = require('child_process');
-const path = require('path');
 const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawn } = require('child_process');
+const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'aghnitak-'));
 const { chromium } = require('playwright');
 const mocks = require('./mocks');
 
@@ -31,15 +33,20 @@ function startApp(port, env) {
 
 async function fillStep1(page, name = 'أَحْمَد') {
   await page.fill('#name', name);
-  await page.click('[data-group="rel"] >> text=أخوي/أختي');
-  await page.click('[data-group="occ"] >> text=عرس');
+  await page.click('[data-group="rel"] >> text=أخوي');
+  await page.click('[data-group="occ"] >> text="عرس"');
   await page.click('[data-next="2"]');
 }
 async function fillStep2(page) {
-  await page.fill('#story', 'بيحب الكورة، دايماً بيساعد أهلو، بيقولوا عليهو الكريم');
+  await page.click('[data-group="qual"] >> text=كريم');
+  await page.click('[data-group="qual"] >> text=سند');
+  await page.fill('#phrase', 'الله كريم يا زول');
+  await page.fill('#loves', 'الكورة والشاي باللبن');
+  await page.fill('#story', 'دايماً بيساعد أهلو، بيقولوا عليهو الكريم');
+  await page.click('[data-next="3"]');
   await page.click('[data-group="style"] >> text=حماسة');
   await page.click('[data-group="voice"] >> text=صوت رجالي');
-  await page.click('[data-next="3"]');
+  await page.click('[data-next="4"]');
   await page.waitForSelector('#s3:not([hidden])');
 }
 
@@ -48,10 +55,10 @@ async function fillStep2(page) {
   const mockSrv = await mocks.start(MOCK_PORT, mock);
   const app = await startApp(APP_PORT, {
     OPENAI_API_KEY: 'test-openai', ELEVENLABS_API_KEY: 'test-eleven',
-    ELEVENLABS_VOICE_ID_F: 'sudanese-f', ELEVENLABS_VOICE_ID_M: 'sudanese-m',
+    ELEVENLABS_VOICE_ID_F: 'sudanese-f', ELEVENLABS_VOICE_ID_M: 'sudanese-m', ADMIN_PASSWORD: 'test-admin', DATA_DIR,
     OPENAI_BASE_URL: `http://localhost:${MOCK_PORT}`, ELEVENLABS_BASE_URL: `http://localhost:${MOCK_PORT}`
   });
-  const bare = await startApp(BARE_PORT, { OPENAI_API_KEY: '', ELEVENLABS_API_KEY: '' });
+  const bare = await startApp(BARE_PORT, { OPENAI_API_KEY: '', ELEVENLABS_API_KEY: '', DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'aghnitak-bare-')) });
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ar' };
   const URL = `http://localhost:${APP_PORT}/`;
@@ -94,13 +101,24 @@ async function fillStep2(page) {
     assert((await page.textContent('#err1')).includes('اكتب الاسم'), 'no name error');
     assert(await page.isVisible('#s1'), 'moved on without a name');
   });
-  await test('name without relationship/occasion is rejected', async () => {
+  await test('name without he/she, relationship and occasion is rejected', async () => {
     await page.fill('#name', 'أحمد');
     await page.click('[data-next="2"]');
-    assert((await page.textContent('#err1')).includes('العلاقة'), 'no relationship error');
+    assert((await page.textContent('#err1')).includes('اختار'), 'no choice error');
+  });
+  await test('choosing "أخوي" sets "هو" automatically, and a wedding asks for the partner\'s name', async () => {
+    await page.click('[data-group="rel"] >> text=أخوي');
+    assert(await page.getAttribute('[data-group="gender"] >> text=هو', 'aria-pressed') === 'true', 'gender not set');
+    await page.click('[data-group="occ"] >> text="عرس"');
+    assert(await page.isVisible('#occDetail'), 'wedding detail question not shown');
+    assert((await page.textContent('#occDetailLabel')).includes('العريس'), 'wrong detail label');
+    await page.fill('#occDetail', 'العروس سلمى');
+    await page.fill('#nick', 'حمودي');
+    await page.fill('#from', 'من أخواتو');
   });
   await test('valid details move to step 2 with the name in the heading', async () => {
-    await fillStep1(page);
+    await page.fill('#name', 'أَحْمَد');
+    await page.click('[data-next="2"]');
     assert(await page.isVisible('#s2'), 'step 2 not shown');
     assert((await page.textContent('#s2title')).includes('أَحْمَد'), 'name missing from heading');
     assert((await page.textContent('#step-pill')).includes('٢'), 'step pill not updated');
@@ -111,15 +129,47 @@ async function fillStep2(page) {
     assert(await page.inputValue('#name') === 'أَحْمَد', 'name lost');
     await page.click('[data-next="2"]');
   });
-  await test('حماسة style is offered', async () => {
-    assert(await page.isVisible('[data-group="style"] >> text=حماسة'), 'hamasa missing');
+  await test('story strength meter rises as real details are added', async () => {
+    const before = await page.$eval('#meterBar', e => parseFloat(e.style.width));
+    await page.click('[data-group="qual"] >> text=كريم');
+    await page.click('[data-group="qual"] >> text=سند');
+    await page.fill('#phrase', 'الله كريم يا زول');
+    await page.fill('#memory', 'اتربينا سوا في العمارات');
+    await page.fill('#loves', 'الكورة والشاي باللبن');
+    await page.fill('#hometown', 'العمارات');
+    const after = await page.$eval('#meterBar', e => parseFloat(e.style.width));
+    assert(after > before + 30, `meter ${before} → ${after}`);
+    assert((await page.textContent('#meterText')) !== 'ضعيفة', 'meter label did not change');
+  });
+  await test('qualities allow at most 5 choices', async () => {
+    for (const q of ['حنين', 'شجاع', 'صبور', 'قوي']) await page.click(`[data-group="qual"] >> text=${q}`);
+    const n = await page.$$eval('[data-group="qual"] [aria-pressed="true"]', e => e.length);
+    assert(n === 5, n + ' chosen');
+  });
+  await test('"ask me questions" adds 3 personal follow-up questions from the AI', async () => {
+    await page.click('#askMore');
+    await page.waitForSelector('#aiq2');
+    assert((await page.textContent('#aiQs')).includes('أحمد'), 'questions not personal');
+    await page.fill('#aiq0', 'لمّن يشوف الهلال كسب');
     await page.screenshot({ path: path.join(SHOTS, '2-story.png'), fullPage: true });
+  });
+  await test('step 3 offers styles including حماسة, mood and tempo', async () => {
+    await page.click('[data-next="3"]');
+    assert(await page.isVisible('[data-group="style"] >> text=حماسة'), 'hamasa missing');
+    assert(await page.isVisible('[data-group="mood"] >> text=حنين وشوق'), 'mood missing');
+    assert(await page.isVisible('[data-group="tempo"] >> text=سريع'), 'tempo missing');
+    assert(await page.getAttribute('[data-group="style"] >> text=حماسة', 'aria-pressed') === 'true', 'groom wedding should default to hamasa');
+    await page.click('#back');
   });
 
   console.log('\n3. Step 3: AI lyrics (OpenAI)');
   mock.calls = [];
   await test('lyrics are written by the AI and shown without [Verse] tags', async () => {
-    await fillStep2(page);
+    await page.click('[data-next="3"]');
+    await page.click('[data-group="tempo"] >> text=سريع');
+    await page.click('[data-group="voice"] >> text=صوت رجالي');
+    await page.click('[data-next="4"]');
+    await page.waitForSelector('#s3:not([hidden])');
     const text = await page.textContent('#lyrics');
     assert(text.includes('يا أحمد يا ضو العين'), 'AI lyrics not shown: ' + text.slice(0, 60));
     assert(!text.includes('[Verse]'), 'section tags visible to customer');
@@ -132,7 +182,8 @@ async function fillStep2(page) {
     assert(c.headers.authorization === 'Bearer test-openai', 'API key not sent');
     assert(c.body.model === 'gpt-6.2-sol', 'model ' + c.body.model);
     assert(c.body.instructions.includes('Sudanese'), 'rules missing');
-    for (const w of ['أَحْمَد', 'عرس', 'حماسة', 'رجالي', 'الكورة']) assert(c.body.input.includes(w), 'missing in brief: ' + w);
+    for (const w of ['أَحْمَد', 'حمودي', 'ذكر (هو)', 'أخو المُهدي', 'عرس', 'العروس سلمى', 'من أخواتو', 'كريم', 'الله كريم يا زول', 'العمارات', 'الكورة', 'الهلال كسب', 'حماسة', 'سريع', 'رجالي'])
+      assert(c.body.input.includes(w), 'missing in brief: ' + w);
   });
   await test('customer can edit the lyrics', async () => {
     await page.click('#edit');
@@ -168,6 +219,7 @@ async function fillStep2(page) {
     assert(texts.includes('نسخة تالتة'), 'current lyrics not sent');
     assert(styles.includes('Sudanese hamasa praise song'), 'hamasa style missing');
     assert(styles.includes('male lead vocal'), 'male voice missing');
+    assert(styles.includes('fast upbeat tempo'), 'tempo not sent to the singer');
     assert(c.body.composition_plan.chunks[1].negative_styles.includes('Egyptian music'), 'negative styles missing');
   });
   await test('pause stops the song', async () => {
@@ -213,13 +265,35 @@ async function fillStep2(page) {
   });
 
   console.log('\n5. Pay and share');
-  await test('pay shows the done screen with a WhatsApp share link', async () => {
+  let songUrl = '';
+  await test('ordering saves the order and shares a real song page link on WhatsApp', async () => {
     await page.click('#pay');
-    assert(await page.isVisible('#s4'), 'done screen not shown');
-    const href = await page.getAttribute('#wa', 'href');
+    await page.waitForSelector('#s4:not([hidden])');
+    const href = decodeURIComponent(await page.getAttribute('#wa', 'href'));
     assert(href.startsWith('https://wa.me/?text='), 'bad WhatsApp link: ' + href);
-    assert(decodeURIComponent(href).includes('أغنية'), 'share message missing');
+    const m = /(http:\/\/localhost:\d+\/s\/[A-Za-z0-9_-]+)/.exec(href);
+    assert(m, 'no song page link in message: ' + href);
+    songUrl = m[1];
+    assert(await page.isVisible('#songLink'), 'song page button hidden');
     await page.screenshot({ path: path.join(SHOTS, '4-done.png'), fullPage: true });
+  });
+  await test('the song page shows the name, the lyrics and plays the song', async () => {
+    const p = await (await browser.newContext(phone)).newPage();
+    await p.goto(songUrl);
+    assert((await p.textContent('h1')).includes('أَحْمَد'), 'name missing');
+    assert((await p.textContent('.l')).includes('قلبي معاك'), 'lyrics missing');
+    const src = await p.getAttribute('audio', 'src');
+    const a = await fetch(new (require('url').URL)(src, songUrl));
+    assert(a.status === 200 && (await a.arrayBuffer()).byteLength > 1000, 'audio not served');
+    await p.screenshot({ path: path.join(SHOTS, '5-song-page.png'), fullPage: true });
+    await p.context().close();
+  });
+  await test('orders page is locked, and shows every detail with the password', async () => {
+    const locked = await fetch(URL + 'admin');
+    assert(locked.status === 401, 'admin open without password');
+    const ok = await fetch(URL + 'admin', { headers: { Authorization: 'Basic ' + Buffer.from('admin:test-admin').toString('base64') } });
+    const html = await ok.text();
+    assert(ok.status === 200 && html.includes('العروس سلمى') && html.includes('الله كريم يا زول'), 'order details missing');
   });
   await test('"make a new song" starts again from step 1', async () => {
     await Promise.all([page.waitForNavigation(), page.click('#again')]);
@@ -264,6 +338,10 @@ async function fillStep2(page) {
     await fillStep1(p, '<img src=x onerror="window.__xss=1">');
     assert(!(await p.evaluate(() => window.__xss)), 'injected code ran');
     assert((await p.textContent('#s2title')).includes('<img'), 'name not shown as text');
+    await fillStep2(p); await p.click('#pay'); await p.waitForSelector('#s4:not([hidden])');
+    const link = /(http:\/\/localhost:\d+\/s\/[A-Za-z0-9_-]+)/.exec(decodeURIComponent(await p.getAttribute('#wa', 'href')))[1];
+    const html = await (await fetch(link)).text();
+    assert(!html.includes('<img src=x') && html.includes('&lt;img'), 'song page does not escape the name');
     await p.context().close();
   });
   await test('API keys never reach the browser', async () => {
@@ -279,9 +357,9 @@ async function fillStep2(page) {
   await test('bad requests are refused cleanly (unknown page, broken data, oversized data)', async () => {
     const nf = await fetch(URL + 'nope');
     const bad = await fetch(URL + 'api/lyrics', { method: 'POST', body: 'not json' });
-    const big = await fetch(URL + 'api/song', { method: 'POST', body: JSON.stringify({ lyrics: 'ا'.repeat(30000) }) });
+    const big = await fetch(URL + 'api/song', { method: 'POST', body: JSON.stringify({ lyrics: 'ا'.repeat(50000) }) });
     assert(nf.status === 404, 'unknown page ' + nf.status);
-    assert(bad.status === 500 && big.status === 500, `broken ${bad.status}, oversized ${big.status}`);
+    assert(bad.status === 400 && big.status === 500, `broken ${bad.status}, oversized ${big.status}`);
     const still = await fetch(URL);
     assert(still.status === 200, 'server died after bad requests');
   });
