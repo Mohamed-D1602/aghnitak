@@ -243,6 +243,7 @@ textarea.lyrics-edit{font-size:16px;min-height:220px}
   <div class="demo">نسخة تجريبية: الدفع غير مفعّل بعد، وما في أي مبلغ بيتخصم.</div>
 </div>
 
+<script src="lyrics-templates.js"></script>
 <script>
 const OPTIONS = {
   gender: [['m','هو'],['f','هي']],
@@ -395,28 +396,10 @@ async function fetchLyrics(){
 }
 function lyrics(){
   if (state.ai && state.ai.length) return state.ai[state.variant % state.ai.length];
-  const n = $('name').value.trim(), f = feminine();
-  const you = f ? 'إنتي' : 'إنت', dear = f ? 'يا الغالية' : 'يا الغالي', light = f ? 'يا نور العين' : 'يا ضي العين';
-  const openers = {
-    wedding: [`يا ${n} ${light}`, `الليلة عرسك يا ${n}`],
-    engage:  [`يا ${n} ${light}`, `مبروك الخطوبة يا ${n}`],
-    bday:    [`سنة حلوة يا ${n}`, `يا ${n} ${light}`],
-    eid:     [`عيدك سعيد يا ${n}`, `يا ${n} ${light}`],
-    grad:    [`مبروك التخريج يا ${n}`, `يا ${n} رفعت راسنا`],
-    ghurba:  [`يا ${n} ${light}`, `من بعيد بنادي يا ${n}`],
-    mother:  [`يا ${n} يا ست الحبايب`, `يا أمي يا ${n}`]
-  }[state.occ] || [`يا ${n} ${light}`];
-  const middle = {
-    wedding:'والفرحة مالية الحوش والزغاريد في البال',
-    engage:'والفرحة مالية القلب وبكرة أحلى من الحال',
-    bday:'كل سنة و'+you+' بخير ودايماً في البال',
-    eid:'العيد بيكون أحلى لمّن '+you+' بالقرب',
-    grad:'تعبك ما راح ساكت والليلة حصاد الصبر',
-    ghurba:'الغربة طالت والشوق ما بيرحم الحال',
-    mother:'دعواتك يا أمي ضل وبيها بنمشي الحال'
-  }[state.occ] || '';
-  const close = state.occ === 'ghurba' ? `وراجع ليك ${dear}… مهما طال المشوار` : `و${you} لينا ${dear}… ما بتتغيّر الأحوال`;
-  return [openers[state.variant % openers.length], memoryLine(), middle, close].join('\n');
+  // No AI available: full built-in Sudanese songs filled with the customer's details.
+  const d = details(); d.qualities = state.qual.map(q => label('qual', q));
+  const versions = window.AghnitakTemplates.build(d).map(cleanLyrics);
+  return versions[state.variant % versions.length];
 }
 
 // --- navigation ---

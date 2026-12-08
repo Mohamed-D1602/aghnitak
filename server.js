@@ -61,6 +61,25 @@ Rules:
 7. Match the requested mood and tempo.
 8. Praise and love only: no tribes, weapons, war, politics, religion-based judgement, or insults. Respect the "avoid" list strictly.
 9. Length: about 2–3 minutes when sung (16–24 lines).
+10. Every word must be Sudanese colloquial. Never use Classical/MSA words such as: سوف، لماذا، الذي، التي، إنني، هذا، هذه، ليس، أريد، كثيراً، جداً. Use instead: حـ/بـ، ليه، الـ، الـ، أنا، دا، دي، ما، عايز، كتير، شديد.
+11. Use the name in the chorus, and the name or nickname at least 3 times. Put the phrase they always say in the chorus if one is given.
+12. Each verse is 4 lines with one rhyme; the chorus is 2 lines, each answered by the chorus in (brackets).
+
+Example of the quality and voice expected (a حماسة for a groom — for inspiration only, never reuse its lines):
+[Verse]
+أحمد أخوي يا النوّار
+يا الضو البينوّر الدار
+يا الكريم وسط الكُبار
+كلمتك سدّ وما بتنهار
+[Chorus]
+أحمد يا الضكر… يا ود الأجاويد
+(يا ود الأجاويد… يا ود الأجاويد)
+الليلة عرسك والفرح عيد
+(والفرح عيد… والفرح عيد)
+[Bridge]
+الضكر منو؟ (أحمد!)
+الكريم منو؟ (أحمد!)
+
 Return ONLY JSON, no other text: {"versions": ["lyrics 1", "lyrics 2", "lyrics 3"]} — three clearly different versions, each with a different rhyme.`;
 
 const QUESTION_RULES = `You help a customer give personal details for a Sudanese gift song. Read what they wrote and ask exactly 3 short, warm follow-up questions in Sudanese Arabic dialect that would bring out specific, song-worthy details they have NOT given yet (a habit, a funny moment, how others describe the person, a place, a sound, a smell). Use the person's name, and match the grammar to their gender (هو/هي) given in the details. Never ask for addresses, phone numbers, money, health, religion, tribe or politics.
@@ -265,6 +284,10 @@ http.createServer(async (req, res) => {
       return send(res, 200, 'text/html; charset=utf-8', adminPage());
     }
     if (req.method === 'GET' && p === '/health') return text(res, 200, 'ok');
+    if (req.method === 'GET' && p === '/lyrics-templates.js') {
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
+      return fs.createReadStream(path.join(__dirname, 'lyrics-templates.js')).pipe(res);
+    }
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return fs.createReadStream(path.join(__dirname, 'index.html')).pipe(res);

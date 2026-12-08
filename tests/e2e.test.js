@@ -330,7 +330,9 @@ async function fillStep2(page) {
     p.on('dialog', d => d.accept());
     await p.goto(URL); await fillStep1(p); await fillStep2(p);
     const text = await p.textContent('#lyrics');
-    assert(text.includes('أَحْمَد') && text.length > 20, 'no fallback lyrics');
+    assert(text.includes('أَحْمَد') && text.split('\n').filter(Boolean).length >= 16, 'fallback song too short or missing the name');
+    assert(text.includes('الله كريم يا زول') && text.includes('الشاي باللبن'), 'fallback song ignores the details');
+    assert(!text.includes('[') && !/undefined|null/.test(text), 'broken template text');
     mock.failOpenAI = false; await p.context().close();
   });
   await test('if ElevenLabs is down, a clear message shows and the demo tune plays', async () => {
