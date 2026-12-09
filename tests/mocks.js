@@ -32,7 +32,9 @@ function start(port, state) {
             ? { questions: ['شنو أكتر حاجة بتضحّك أحمد؟', 'أصحابو بيوصفوه كيف؟', 'وين أحلى مكان بيحب يقعد فيه؟'] }
             : /"translations"/.test(parsed.instructions || '')
               ? { versions: VERSIONS, translations: ['[Verse]\nOh Ahmed, light of my eyes\nMy heart is with you in joy', 'Second version, Ahmed', 'Third version, Ahmed'] }
-              : { versions: VERSIONS };
+              : /in ENGLISH/.test(parsed.instructions || '')
+                ? { versions: ['[Verse]\nAmna, you light up every day\nYou always know the words to say', 'Second English version', 'Third English version'] }
+                : { versions: VERSIONS };
           return res.end(JSON.stringify({ output: [{ type: 'message', content: [{ type: 'output_text',
             text: 'Here you go: ' + JSON.stringify(payload) }] }] }));
         }

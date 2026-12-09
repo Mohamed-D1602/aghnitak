@@ -72,6 +72,11 @@ textarea.lyrics-edit{font-size:16px;min-height:220px}
 .trans p,textarea.lyrics-edit{unicode-bidi:plaintext;text-align:start}
 .trans{border-top:1px dashed #EADCC8;padding-top:10px;display:flex;flex-direction:column;gap:6px}
 .trans p{margin:0;font-size:15px;line-height:1.7;color:var(--muted);white-space:pre-line}
+.welcome{gap:16px}.welcome .cta{width:100%}.logo.big{font-size:44px}.cta.alt{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--soft);padding:5px;border-radius:14px}
+.tab{min-height:44px;border:none;border-radius:10px;background:transparent;font:inherit;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08)}.tab:disabled{opacity:.6;cursor:wait}
+.second{border-top:1px dashed #EADCC8;padding-top:10px;display:flex;flex-direction:column;gap:6px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -89,8 +94,19 @@ textarea.lyrics-edit{font-size:16px;min-height:220px}
   </header>
   <div class="bar"><i id="bar" style="width:25%"></i></div>
 
+  <!-- WELCOME: choose the language once -->
+  <section id="s0" hidden>
+    <main class="done welcome">
+      <div class="logo big">أغنيتك</div>
+      <p class="lead" style="margin:0">أغنية سودانية باسم الزول العزيز عليك</p>
+      <p class="lead" style="margin:0" lang="en" dir="ltr">A personal Sudanese song for someone you love</p>
+      <button class="cta" type="button" data-start="ar">ابدأ بالعربي</button>
+      <button class="cta alt" type="button" data-start="en" lang="en" dir="ltr">Start in English</button>
+    </main>
+  </section>
+
   <!-- STEP 1: the person and the occasion -->
-  <section id="s1">
+  <section id="s1" hidden>
     <main>
       <h1 data-en="A song with the name of someone you love">أغنية باسم الزول العزيز عليك</h1>
       <p class="lead g" data-f="كل ما تحكي لينا أكتر، كل ما الأغنية تطلع أحلى وأقرب ليها." data-en="The more you tell us, the more the song will sound like them.">كل ما تحكي لينا أكتر، كل ما الأغنية تطلع أحلى وأقرب ليه.</p>
@@ -188,11 +204,6 @@ textarea.lyrics-edit{font-size:16px;min-height:220px}
     <main>
       <h1 data-en="Choose the song’s feel">اختار روح الأغنية</h1>
       <div class="field">
-        <span class="label" data-en="Song language">لغة الأغنية</span>
-        <div class="grid3" data-group="songLang"></div>
-        <span class="hint" id="langHint"></span>
-      </div>
-      <div class="field">
         <span class="label" data-en="Style">نوع الأغنية</span>
         <div class="grid2" data-group="style"></div>
       </div>
@@ -230,17 +241,24 @@ textarea.lyrics-edit{font-size:16px;min-height:220px}
         <div class="pstatus" id="pstatus" role="status"></div>
         <label class="sing" id="singRow"><input type="checkbox" id="sing" checked> <span data-en="Hear the lyrics in a Sudanese voice">اسمع الكلمات بصوت سوداني</span></label>
       </div>
+      <div class="tabs" role="tablist" aria-label="لغة الأغنية" data-enaria="Song language">
+        <button type="button" role="tab" class="tab" data-view="ar" lang="ar">العربي</button>
+        <button type="button" role="tab" class="tab" data-view="en" lang="en">English</button>
+        <button type="button" role="tab" class="tab" data-view="both" data-en="Both">الاتنين</button>
+      </div>
+      <div class="hint" id="tabHint"></div>
       <div class="card">
-        <div class="chead"><span class="label" data-en="Lyrics">الكلمات</span><button class="small-btn" id="edit">عدّل الكلمات</button></div>
+        <div class="chead"><span class="label" id="lyricsLabel">الكلمات</span><button class="small-btn" id="edit">عدّل الكلمات</button></div>
         <p class="lyrics" id="lyrics"></p>
         <textarea class="lyrics-edit" id="lyricsEdit" hidden></textarea>
+        <div class="second" id="secondBox" hidden><span class="label" id="secondLabel"></span><p class="lyrics" id="lyrics2"></p></div>
         <div class="trans" id="transBox" hidden><span class="hint" id="transLabel"></span><p id="trans"></p></div>
       </div>
       <button class="outline" id="regen"></button>
     </main>
     <footer>
-      <button class="cta" id="pay"><span data-en="Order the full song">اطلب الأغنية كاملة</span> · <bdi dir="ltr">$10.00</bdi></button>
-      <div class="note" data-en="A 2–3 minute song + a link to share on WhatsApp">أغنية ٢–٣ دقائق + رابط تشاركه في واتساب</div>
+      <button class="cta" id="pay"><span id="payText">اطلب الأغنية كاملة</span> · <bdi dir="ltr" id="price">$10.00</bdi></button>
+      <div class="note" id="payNote">أغنية ٢–٣ دقائق + رابط تشاركه في واتساب</div>
     </footer>
   </section>
 
@@ -318,7 +336,7 @@ const OCC_DETAIL = {
   ghurba:  ['هو وين، والأهل وين؟', 'مثلاً: هو في لندن، والأهل في الخرطوم']
 };
 const state = { step:1, gender:null, rel:null, occ:null, qual:[], style:'seera', mood:'joy', tempo:'mid', voice:'f', songLang:'ar',
-  regen:2, variant:0, playing:false, t:0, timer:null, aiQs:[], trans:null, lang:'ar' };
+  regen:2, variant:0, playing:false, t:0, timer:null, aiQs:[], L:{}, view:'ar', edited:false, noVoice:false, lang:'ar' };
 const $ = id => document.getElementById(id);
 const isEn = () => state.lang === 'en';
 const L = (ar, en) => isEn() ? en : ar;                        // pick the text for the current app language
@@ -353,7 +371,7 @@ function applyText(){
   });
   const d = (en ? OCC_DETAIL_EN : OCC_DETAIL)[state.occ];
   if (d) { $('occDetailLabel').textContent = d[0]; $('occDetail').placeholder = d[1]; }
-  langHint(); stepPill(); meter(); playerText();
+  stepPill(); meter(); playerText();
 }
 const applyGender = applyText;
 function setLang(lang){
@@ -363,7 +381,6 @@ function setLang(lang){
   $('lang').textContent = isEn() ? 'عربي' : 'English';
   $('lang').lang = isEn() ? 'ar' : 'en';
   $('lang').setAttribute('aria-label', isEn() ? 'التبديل للعربي' : 'Switch to English');
-  try { localStorage.setItem('aghnitak-lang', state.lang); } catch (e) {}
   applyText();
   if (state.step === 2) $('s2title').textContent = storyTitle();
 }
@@ -389,7 +406,6 @@ function pick(g, id){
     if (d) { $('occDetailLabel').textContent = d[0]; $('occDetail').placeholder = d[1]; }
     if (id === 'wedding' || id === 'engage') { state.style = state.style || 'seera'; }
   }
-  if (g === 'songLang') langHint();
   paint(g); meter();
 }
 // build chip groups
@@ -481,30 +497,61 @@ function memoryLine(){
 // AI lyrics from the server (OpenAI); section tags like [Verse] are hidden from the customer.
 const cleanLyrics = t => String(t).split('\n').filter(l => !/^\s*\[/.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 const firstLine = t => String(t).split('\n').find(l => l.trim()) || '';
-async function fetchLyrics(){
-  if (location.protocol === 'file:') return null;
-  const r = await fetch('/api/lyrics', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(details()) });
-  if (!r.ok) throw new Error(await r.text());
-  const j = await r.json();
-  state.trans = (j.translations || []).length ? j.translations.map(cleanLyrics) : null;
-  return j.versions.map(cleanLyrics);
+// Lyrics are written per song language, only when that language is first asked for, and kept.
+// state.L[lang] = { ai: [versions] | null, trans: [translations] | null }
+async function fetchLyrics(lang){
+  if (location.protocol === 'file:') return { ai: null, trans: null };
+  try {
+    const r = await fetch('/api/lyrics', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...details(), songLang: lang }) });
+    if (!r.ok) throw new Error(await r.text());
+    const j = await r.json();
+    return { ai: j.versions.map(cleanLyrics), trans: (j.translations || []).length ? j.translations.map(cleanLyrics) : null };
+  } catch (e) { console.warn('AI lyrics unavailable, using templates', e); return { ai: null, trans: null }; }
 }
-function lyrics(){
-  if (state.ai && state.ai.length) return state.ai[state.variant % state.ai.length];
+function lyrics(lang = state.songLang){
+  const got = state.L[lang];
+  if (got && got.ai && got.ai.length) return got.ai[state.variant % got.ai.length];
   // No AI available: full built-in songs filled with the customer's details.
   const d = details();
   d.qualities = state.qual.map(q => label('qual', q, 'ar'));
   d.qualitiesEn = state.qual.map(q => label('qual', q, 'en'));
   const T = window.AghnitakTemplates;
-  const build = state.songLang === 'en' ? T.buildEn : state.songLang === 'mix' ? T.buildMix : T.build;
+  const build = lang === 'en' ? T.buildEn : lang === 'mix' ? T.buildMix : T.build;
   const versions = build(d).map(cleanLyrics);
   return versions[state.variant % versions.length];
 }
+const other = lang => lang === 'en' ? 'ar' : 'en';
+const PRICE = { single: '$10.00', both: '$15.00' };
+// Show a tab: العربي, English, or both songs (a two-song bundle).
+async function showView(view){
+  stop();
+  const langs = view === 'both' ? [state.lang, other(state.lang)] : [view];
+  const missing = langs.filter(l => !state.L[l]);
+  if (missing.length) {
+    document.querySelectorAll('.tab').forEach(t => t.disabled = true);
+    setStatus(L('جارِ كتابة الكلمات… ✍', 'Writing your lyrics… ✍'));
+    const got = await Promise.all(missing.map(fetchLyrics));
+    missing.forEach((l, i) => state.L[l] = got[i]);
+    setStatus('');
+    document.querySelectorAll('.tab').forEach(t => t.disabled = false);
+  }
+  state.view = view;
+  state.songLang = langs[0];
+  if (!$('lyricsEdit').hidden) { $('lyricsEdit').hidden = true; $('lyrics').hidden = false; }
+  setLyrics(lyrics(langs[0]));
+  $('secondBox').hidden = view !== 'both';
+  if (view === 'both') { setLyrics(lyrics(langs[1]), $('lyrics2')); $('secondLabel').textContent = langs[1] === 'en' ? 'English' : 'العربي'; }
+  $('ptitle').textContent = firstLine($('lyrics').textContent);
+  $('edit').hidden = view === 'both';
+  $('singRow').hidden = state.noVoice || state.songLang === 'en';
+  state.t = 0; real = null; realFor = '';
+  playerText();
+}
 // Each line gets its own direction, so English and Arabic lines in one song both read correctly.
 // textContent still returns the lines joined with \n.
-function setLyrics(t){
-  const box = $('lyrics'); box.textContent = '';
+function setLyrics(t, box = $('lyrics')){
+  box.textContent = '';
   String(t).split('\n').forEach((line, i) => {
     if (i) box.append('\n');
     const s = document.createElement('span'); s.className = 'ln'; s.dir = 'auto'; s.textContent = line; box.append(s);
@@ -512,10 +559,11 @@ function setLyrics(t){
 }
 // Translation under the lyrics (when the app language differs from the song's language)
 function showTrans(){
-  const t = state.ai && state.trans ? state.trans[state.variant % state.trans.length] : '';
+  const got = state.L[state.songLang];
+  const t = state.view !== 'both' && !state.edited && got && got.ai && got.trans ? got.trans[state.variant % got.trans.length] : '';
   $('transBox').hidden = !t;
   $('trans').textContent = t || '';
-  $('transLabel').textContent = state.songLang === 'en' && !isEn() ? 'الترجمة بالعربي' : 'English translation';
+  $('transLabel').textContent = state.songLang === 'en' ? 'الترجمة بالعربي' : 'English translation';
 }
 
 // --- navigation ---
@@ -529,12 +577,26 @@ function playerText(){
   else { $('regen').disabled = true; $('regen').textContent = L('خلصت المحاولات المجانية', 'No free tries left'); }
   $('total').textContent = AR(1) + ':' + AR(15);
   if ($('lyrics').textContent) showTrans();
-  $('singRow').hidden = $('singRow').hidden || state.songLang === 'en';
+  document.querySelectorAll('.tab').forEach(t => {
+    t.setAttribute('aria-selected', t.dataset.view === state.view);
+    if (t.dataset.view === 'both') { const p = document.createElement('bdi'); p.dir = 'ltr'; p.textContent = PRICE.both; t.textContent = L('الاتنين', 'Both') + ' · '; t.append(p); }
+  });
+  if ($('tabHint')) $('tabHint').textContent = state.view === 'both'
+    ? L('أغنيتين: وحدة بالعربي السوداني ووحدة بالإنجليزي.', 'Two songs: one in Sudanese Arabic and one in English.')
+    : L('عايزها بالإنجليزي كمان؟ جرّب «English» أو «الاتنين».', 'Want it in Sudanese Arabic too? Try «العربي» or «Both».');
+  $('price').textContent = state.view === 'both' ? PRICE.both : PRICE.single;
+  $('payText').textContent = state.view === 'both' ? L('اطلب الأغنيتين', 'Order both songs') : L('اطلب الأغنية كاملة', 'Order the full song');
+  $('payNote').textContent = state.view === 'both'
+    ? L('أغنيتين ٢–٣ دقائق + رابط واحد تشاركه في واتساب', 'Two 2–3 minute songs + one link to share on WhatsApp')
+    : L('أغنية ٢–٣ دقائق + رابط تشاركه في واتساب', 'A 2–3 minute song + a link to share on WhatsApp');
+  $('lyricsLabel').textContent = state.view === 'both' ? (state.songLang === 'en' ? 'English' : 'العربي') : L('الكلمات', 'Lyrics');
   draw();
 }
 function go(step){
   state.step = step;
+  $('s0').hidden = true; document.querySelector('header').hidden = false; document.querySelector('.bar').hidden = false;
   ['s1','s2','s5','s3','s4'].forEach((id,i) => $(id).hidden = (i+1) !== step);
+  $('lang').hidden = step !== 1;          // the language is chosen at the start, then kept for the whole journey
   $('back').hidden = step === 1 || step === 5;
   $('logo').hidden = step !== 1 && step !== 5;
   stepPill();
@@ -556,13 +618,10 @@ document.querySelectorAll('[data-next]').forEach(b => b.onclick = async () => {
   if (to === 4) {
     const label3 = b.textContent;
     b.disabled = true; b.textContent = L('جارِ كتابة الكلمات… ✍', 'Writing your lyrics… ✍');
-    state.ai = null; state.trans = null; state.variant = 0;
-    try { state.ai = await fetchLyrics(); } catch (e) { console.warn('AI lyrics unavailable, using templates', e); }
+    state.L = {}; state.variant = 0; state.edited = false;          // details may have changed: write fresh lyrics
+    state.L[state.lang] = await fetchLyrics(state.lang);              // the song starts in the customer's own language
     b.disabled = false; b.textContent = label3;
-    setLyrics(lyrics());
-    $('ptitle').textContent = firstLine($('lyrics').textContent);
-    $('singRow').hidden = state.songLang === 'en';
-    state.t = 0; playerText();
+    await showView(state.lang);
   }
   go(to);
 });
@@ -640,7 +699,7 @@ async function speakLyrics(){
     speakTimer = setTimeout(() => { if (state.playing) voiceAudio.play().catch(() => {}); }, secPerEighth() * 16 * 1000);
   } catch (e) {
     console.warn('Sudanese voice unavailable', e);
-    $('sing').checked = false; $('singRow').hidden = true;     // hide the option rather than use a wrong accent
+    $('sing').checked = false; $('singRow').hidden = true; state.noVoice = true;   // hide the option rather than use a wrong accent
   }
 }
 function draw(){
@@ -722,15 +781,14 @@ $('play').onclick = async () => {
 $('edit').onclick = () => {
   const editing = $('lyricsEdit').hidden;
   if (editing) { $('lyricsEdit').value = $('lyrics').textContent; }
-  else { setLyrics($('lyricsEdit').value); $('ptitle').textContent = $('lyricsEdit').value.split('\n').find(l => l.trim()); state.trans = null; $('transBox').hidden = true; }
+  else { setLyrics($('lyricsEdit').value); $('ptitle').textContent = $('lyricsEdit').value.split('\n').find(l => l.trim()); state.edited = true; $('transBox').hidden = true; }
   $('lyricsEdit').hidden = !editing; $('lyrics').hidden = editing;
   $('edit').textContent = editing ? L('حفظ', 'Save') : L('عدّل الكلمات', 'Edit lyrics');
 };
 $('regen').onclick = () => {
   if (state.regen <= 0) return;
-  state.regen--; state.variant++; stop(); state.t = 0;
-  setLyrics(lyrics()); $('ptitle').textContent = $('lyrics').textContent.split('\n').find(l => l.trim());
-  playerText();
+  state.regen--; state.variant++; state.edited = false;
+  showView(state.view);
 };
 
 // --- pay (demo) + share ---
@@ -742,7 +800,9 @@ $('pay').onclick = async () => {
   try {
     if (location.protocol === 'file:') throw new Error('no server');
     const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...details(), lyrics: $('lyrics').textContent, translation: $('transBox').hidden ? '' : $('trans').textContent, songId: state.songId || '' }) });
+      body: JSON.stringify({ ...details(), lyrics: $('lyrics').textContent, translation: $('transBox').hidden ? '' : $('trans').textContent,
+        bundle: state.view === 'both', lyrics2: state.view === 'both' ? $('lyrics2').textContent : '', songLang2: state.view === 'both' ? other(state.songLang) : '',
+        songId: state.songId || '' }) });
     if (!r.ok) throw new Error(await r.text());
     link = new URL((await r.json()).url, location.href).href;
   } catch (e) { console.warn('order not saved', e); }
@@ -757,11 +817,15 @@ $('again').onclick = () => location.reload();
 
 // --- language: ?lang=en in the link, a saved choice, or the phone's language ---
 $('lang').onclick = () => setLang(isEn() ? 'ar' : 'en');
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => showView(t.dataset.view));
+document.querySelectorAll('[data-start]').forEach(b => b.onclick = () => { setLang(b.dataset.start); go(1); });
+// The language is chosen once: from ?lang= in a shared link, or on the welcome screen.
 (function initLang(){
-  let saved = null; try { saved = localStorage.getItem('aghnitak-lang'); } catch (e) {}
   const q = new URLSearchParams(location.search).get('lang');
   const phone = (navigator.language || 'ar').toLowerCase().startsWith('ar') ? 'ar' : 'en';
-  setLang(q || saved || phone);
+  if (q === 'ar' || q === 'en') { setLang(q); go(1); return; }
+  setLang(phone);
+  $('s0').hidden = false; document.querySelector('header').hidden = true; document.querySelector('.bar').hidden = true;
 })();
 </script>
 </body>

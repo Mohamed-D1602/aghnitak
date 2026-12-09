@@ -62,6 +62,7 @@ async function fillStep2(page) {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'ar' };
   const URL = `http://localhost:${APP_PORT}/`;
+  const START = URL + '?lang=ar';   // shared links carry the language; the welcome screen is tested separately
 
   console.log('\n1. Page and layout');
   const ctx = await browser.newContext(phone);
@@ -73,7 +74,7 @@ async function fillStep2(page) {
   page.on('dialog', d => d.accept());
 
   await test('page loads with Arabic title and right-to-left layout', async () => {
-    const r = await page.goto(URL);
+    const r = await page.goto(START);
     assert(r.status() === 200, 'status ' + r.status());
     assert((await page.title()).includes('أغنيتك'), 'title wrong');
     assert(await page.getAttribute('html', 'dir') === 'rtl', 'not RTL');
@@ -81,14 +82,14 @@ async function fillStep2(page) {
   });
   await test('no sideways scrolling on a small 360px phone', async () => {
     const p2 = await (await browser.newContext({ ...phone, viewport: { width: 360, height: 740 } })).newPage();
-    await p2.goto(URL);
+    await p2.goto(START);
     const w = await p2.evaluate(() => document.documentElement.scrollWidth);
     assert(w <= 360, 'page is ' + w + 'px wide');
     await p2.context().close();
   });
   await test('play icon points right and the price reads "$10.00" (not mirrored by Arabic layout)', async () => {
     assert((await page.innerHTML('#ico')).includes('M7 5v14l11-7z'), 'play icon points the wrong way');
-    assert((await page.innerHTML('#pay')).includes('<bdi dir="ltr">$10.00</bdi>'), 'price not protected from mirroring');
+    assert(await page.getAttribute('#price', 'dir') === 'ltr' && (await page.textContent('#price')) === '$10.00', 'price not protected from mirroring');
   });
   await test('buttons are big enough to tap (at least 44px tall)', async () => {
     const small = await page.$$eval('#s1 button, #s1 input', els => els.filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => e.textContent.trim() || e.id));
@@ -164,7 +165,7 @@ async function fillStep2(page) {
 
   await test('choosing "هي" switches every label and quality to the feminine form', async () => {
     const p = await (await browser.newContext(phone)).newPage();
-    await p.goto(URL);
+    await p.goto(START);
     await p.fill('#name', 'سَلْمى');
     await p.click('[data-group="gender"] >> text="هي"');
     await p.click('[data-group="rel"] >> text=صاحبي/صاحبتي');
@@ -262,7 +263,7 @@ async function fillStep2(page) {
     const p = await (await browser.newContext(phone)).newPage();
     await p.addInitScript(() => { window.__phoneVoiceUsed = false; if (window.speechSynthesis) window.speechSynthesis.speak = () => { window.__phoneVoiceUsed = true; }; });
     mock.failMusic = true; mock.calls = [];
-    await p.goto(URL); await fillStep1(p); await fillStep2(p);
+    await p.goto(START); await fillStep1(p); await fillStep2(p);
     await p.click('#play');
     await p.waitForFunction(() => document.querySelector('#pstatus').textContent.includes('مش متاحة'), null, { timeout: 8000 });
     await sleep(800);
@@ -278,7 +279,7 @@ async function fillStep2(page) {
   await test('without a Sudanese voice set up, the reading option hides instead of using a wrong accent', async () => {
     const p = await (await browser.newContext(phone)).newPage();
     mock.failMusic = true; mock.failVoice = true;
-    await p.goto(URL); await fillStep1(p); await fillStep2(p);
+    await p.goto(START); await fillStep1(p); await fillStep2(p);
     await p.click('#play');
     await p.waitForFunction(() => document.querySelector('#singRow').hidden, null, { timeout: 8000 });
     mock.failMusic = false; mock.failVoice = false; await p.context().close();
@@ -323,62 +324,60 @@ async function fillStep2(page) {
     assert(!consoleErrors.length, consoleErrors.join(' | '));
   });
 
-  console.log('\n6. English');
+  console.log('\n6. Language choice and English');
   const en = await (await browser.newContext({ ...phone, locale: 'en-GB' })).newPage();
   en.on('pageerror', e => consoleErrors.push(e.message));
   en.on('dialog', d => d.accept());
-  await test('an English phone opens the app in English, left-to-right', async () => {
+  await test('a new visitor first chooses the language on a welcome screen', async () => {
     await en.goto(URL);
+    assert(await en.isVisible('#s0') && !(await en.isVisible('#s1')), 'welcome screen not shown first');
+    assert(await en.isVisible('[data-start="ar"]') && await en.isVisible('[data-start="en"]'), 'language buttons missing');
+    await en.screenshot({ path: path.join(SHOTS, '0-welcome.png') });
+    await en.click('[data-start="en"]');
+    assert(await en.isVisible('#s1'), 'did not start');
+  });
+  await test('"Start in English" gives an English, left-to-right app', async () => {
     assert(await en.getAttribute('html', 'dir') === 'ltr' && await en.getAttribute('html', 'lang') === 'en', 'not LTR English');
     assert((await en.textContent('#s1 h1')).includes('A song with the name'), 'heading not English');
     assert((await en.textContent('#step-pill')) === 'Step 1 of 4', 'step pill ' + await en.textContent('#step-pill'));
     assert((await en.textContent('[data-group="rel"]')).includes('Mum'), 'options not English');
-    const left = await en.evaluate(() => [...document.querySelectorAll('#s1 main *:not(.hint)')].filter(e => !e.children.length && /[\u0600-\u06FF]/.test(e.textContent)).length);
+    const left = await en.evaluate(() => [...document.querySelectorAll('#s1 main *:not(.hint)')].filter(e => !e.children.length && /[؀-ۿ]/.test(e.textContent)).length);
     assert(!left, left + ' Arabic texts left on the English page');
   });
-  await test('the language button switches to Arabic and back, keeping what was typed', async () => {
+  await test('the language can still be changed on step 1, then stays fixed', async () => {
     await en.fill('#name', 'Amna');
     await en.click('#lang');
     assert(await en.getAttribute('html', 'dir') === 'rtl', 'did not switch to Arabic');
-    assert((await en.textContent('#s1 h1')).includes('أغنية باسم'), 'Arabic heading missing');
     await en.click('#lang');
-    assert(await en.getAttribute('html', 'dir') === 'ltr', 'did not switch back');
-    assert(await en.inputValue('#name') === 'Amna', 'name lost');
-  });
-  await test('English labels follow he/she, and the music step offers the song language', async () => {
+    assert(await en.getAttribute('html', 'dir') === 'ltr' && await en.inputValue('#name') === 'Amna', 'did not switch back or lost the name');
     await en.click('[data-group="rel"] >> text=Mum');
     await en.click('[data-group="occ"] >> text=Mother’s Day');
     await en.click('[data-next="2"]');
+    assert(await en.isHidden('#lang'), 'language button still there after step 1');
+  });
+  await test('English labels follow he/she, and the music step has no language question', async () => {
     assert((await en.textContent('#s2title')) === 'Tell us about her: Amna', 'title ' + await en.textContent('#s2title'));
     const t = await en.textContent('#s2 main');
     assert(t.includes('Her best qualities') && t.includes('Something she always says') && !t.includes('His best'), 'not feminine English');
     await en.click('[data-group="qual"] >> text=Patient');
     await en.fill('#phrase', 'Allah kareem');
     await en.click('[data-next="3"]');
-    const m = await en.textContent('#s5 main');
-    assert(m.includes('Sudanese Arabic') && m.includes('English') && m.includes('Mixed'), 'song language choice missing');
-    assert(await en.getAttribute('[data-group="songLang"] [data-v="ar"]', 'aria-pressed') === 'true', 'default is not Sudanese Arabic');
+    assert(!(await en.$('[data-group="songLang"]')), 'song language asked too early');
   });
-  await test('a Sudanese Arabic song ordered in English comes with an English translation', async () => {
+  await test('starting in English gives an English song first, with no translation', async () => {
     mock.calls = [];
     await en.click('[data-next="4"]');
     await en.waitForSelector('#s3:not([hidden])');
-    assert(!(await en.isHidden('#transBox')), 'translation hidden');
-    assert((await en.textContent('#trans')).includes('Oh Ahmed'), 'translation text missing');
-    assert((await en.textContent('#transLabel')) === 'English translation', 'translation label');
-    const c = mock.calls.find(x => x.url.startsWith('/v1/responses'));
-    assert(c.body.instructions.includes('Sudanese poet') && c.body.instructions.includes('"translations"'), 'did not ask for Sudanese lyrics + translation');
-    assert(c.body.input.includes('عربي سوداني'), 'song language not in brief');
-  });
-  await test('choosing an English song uses English lyric rules and English singing', async () => {
-    await en.click('#back');
-    await en.click('[data-group="songLang"] >> text=English');
-    mock.calls = [];
-    await en.click('[data-next="4"]');
-    await en.waitForSelector('#s3:not([hidden])');
-    const c = mock.calls.find(x => x.url.startsWith('/v1/responses'));
-    assert(c.body.instructions.includes('in ENGLISH') && !c.body.instructions.includes('"translations"'), 'wrong rules for English song');
+    const c = mock.calls.filter(x => x.url.startsWith('/v1/responses'));
+    assert(c.length === 1, c.length + ' lyric requests (should be 1)');
+    assert(c[0].body.instructions.includes('in ENGLISH') && !c[0].body.instructions.includes('"translations"'), 'wrong rules for the English song');
+    assert(await en.getAttribute('[data-view="en"]', 'aria-selected') === 'true', 'English tab not selected');
+    assert(await en.isHidden('#transBox'), 'translation shown for an English song in the English app');
     assert(await en.isHidden('#singRow'), 'Sudanese reading offered for an English song');
+    await en.screenshot({ path: path.join(SHOTS, '6-english-song.png'), fullPage: true });
+  });
+  await test('the English song is sung in English', async () => {
+    mock.calls = [];
     await en.click('#play');
     await en.waitForFunction(() => document.querySelector('#play').getAttribute('aria-label') === 'Pause', null, { timeout: 8000 });
     const music = mock.calls.find(x => x.url.startsWith('/v1/music'));
@@ -387,7 +386,26 @@ async function fillStep2(page) {
     assert(!st.negative_styles.includes('English lyrics'), 'English lyrics still blocked');
     await en.click('#play');
   });
-  await test('the English order gives an English song page', async () => {
+  await test('the العربي tab writes the Sudanese version on demand, with an English translation', async () => {
+    mock.calls = [];
+    await en.click('[data-view="ar"]');
+    await en.waitForFunction(() => document.querySelector('#lyrics').textContent.includes('يا أحمد'), null, { timeout: 8000 });
+    const c = mock.calls.filter(x => x.url.startsWith('/v1/responses'));
+    assert(c.length === 1 && c[0].body.instructions.includes('Sudanese poet') && c[0].body.instructions.includes('"translations"'), 'did not ask for Sudanese lyrics + translation');
+    assert(c[0].body.input.includes('عربي سوداني'), 'song language not in brief');
+    assert(!(await en.isHidden('#transBox')) && (await en.textContent('#trans')).includes('Oh Ahmed'), 'translation missing');
+  });
+  await test('"Both" shows the two songs for $15 without writing them again', async () => {
+    mock.calls = [];
+    await en.click('[data-view="both"]');
+    assert(!mock.calls.some(x => x.url.startsWith('/v1/responses')), 'lyrics written again');
+    assert(!(await en.isHidden('#secondBox')), 'second song hidden');
+    assert((await en.textContent('#lyrics2')).includes('يا أحمد'), 'Arabic song missing in Both');
+    assert(!/[؀-ۿ]/.test(await en.textContent('#lyrics')), 'first song should be the English one');
+    assert((await en.textContent('#price')) === '$15.00', 'bundle price ' + await en.textContent('#price'));
+    assert((await en.textContent('#pay')).includes('Order both songs'), 'pay button text');
+  });
+  await test('ordering both gives one English song page with both songs', async () => {
     await en.click('#pay'); await en.waitForSelector('#s4:not([hidden])');
     assert((await en.textContent('#s4 h1')) === 'Your song is ready!', 'done page not English');
     const href = decodeURIComponent(await en.getAttribute('#wa', 'href'));
@@ -395,19 +413,20 @@ async function fillStep2(page) {
     const link = /(http:\/\/localhost:\d+\/s\/[A-Za-z0-9_-]+)/.exec(href)[1];
     const html = await (await fetch(link)).text();
     assert(html.includes('dir="ltr"') && html.includes('A song for Amna'), 'song page not English');
+    assert(html.includes('يا أحمد'), 'second song missing from the song page');
   });
   await test('if OpenAI is down, an English template song is used', async () => {
     mock.failOpenAI = true;
     const p = await (await browser.newContext({ ...phone, locale: 'en-GB' })).newPage();
-    await p.goto(URL);
+    await p.goto(URL + '?lang=en');
     await p.fill('#name', 'Omar');
     await p.click('[data-group="rel"] >> text=Brother'); await p.click('[data-group="occ"] >> text=Birthday');
     await p.click('[data-next="2"]'); await p.click('[data-group="qual"] >> text=Generous');
-    await p.click('[data-next="3"]'); await p.click('[data-group="songLang"] >> text=English');
+    await p.click('[data-next="3"]');
     await p.click('[data-next="4"]'); await p.waitForSelector('#s3:not([hidden])');
     const text = await p.textContent('#lyrics');
     assert(text.includes('Omar') && text.includes('generous') && text.split('\n').filter(Boolean).length >= 12, 'English fallback missing: ' + text.slice(0, 80));
-    assert(!/[\u0600-\u06FF]/.test(text) && !/undefined|null|\[/.test(text), 'broken English template');
+    assert(!/[؀-ۿ]/.test(text) && !/undefined|null|\[/.test(text), 'broken English template');
     mock.failOpenAI = false; await p.context().close();
   });
   await en.context().close();
@@ -417,7 +436,7 @@ async function fillStep2(page) {
     mock.failOpenAI = true;
     const p = await (await browser.newContext(phone)).newPage();
     p.on('dialog', d => d.accept());
-    await p.goto(URL); await fillStep1(p); await fillStep2(p);
+    await p.goto(START); await fillStep1(p); await fillStep2(p);
     const text = await p.textContent('#lyrics');
     assert(text.includes('أَحْمَد') && text.split('\n').filter(Boolean).length >= 16, 'fallback song too short or missing the name');
     assert(text.includes('الله كريم يا زول') && text.includes('الشاي باللبن'), 'fallback song ignores the details');
@@ -427,7 +446,7 @@ async function fillStep2(page) {
   await test('if ElevenLabs is down, a clear message shows and the demo tune plays', async () => {
     mock.failMusic = true;
     const p = await (await browser.newContext(phone)).newPage();
-    await p.goto(URL); await fillStep1(p); await fillStep2(p);
+    await p.goto(START); await fillStep1(p); await fillStep2(p);
     await p.click('#play');
     await p.waitForFunction(() => document.querySelector('#pstatus').textContent.includes('مش متاحة'), null, { timeout: 8000 }).catch(() => {});
     assert((await p.textContent('#pstatus')).includes('مش متاحة'), 'no failure message');
@@ -436,7 +455,7 @@ async function fillStep2(page) {
   });
   await test('opening index.html directly (no server) still works with the demo', async () => {
     const p = await (await browser.newContext(phone)).newPage();
-    await p.goto('file://' + path.join(ROOT, 'index.html')); await fillStep1(p); await fillStep2(p);
+    await p.goto('file://' + path.join(ROOT, 'index.html') + '?lang=ar'); await fillStep1(p); await fillStep2(p);
     await p.click('#play');
     assert((await p.textContent('#pstatus')).includes('server.js'), 'no file-mode note');
     await p.context().close();
@@ -445,7 +464,7 @@ async function fillStep2(page) {
   console.log('\n8. Security and server');
   await test('a name containing HTML code is shown as text, not run', async () => {
     const p = await (await browser.newContext(phone)).newPage();
-    await p.goto(URL);
+    await p.goto(START);
     await fillStep1(p, '<img src=x onerror="window.__xss=1">');
     assert(!(await p.evaluate(() => window.__xss)), 'injected code ran');
     assert((await p.textContent('#s2title')).includes('<img'), 'name not shown as text');

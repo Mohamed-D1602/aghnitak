@@ -255,8 +255,9 @@ async function makeSong(body) {
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function saveOrder(b) {
   const id = crypto.randomBytes(6).toString('base64url');
-  const order = { id, createdAt: new Date().toISOString(), status: 'new', paid: false, details: { ...b, lyrics: undefined, songId: undefined, translation: undefined },
-    lyrics: clip(b.lyrics, 4000), translation: clip(b.translation, 4000), songId: /^[a-f0-9]{24}$/.test(b.songId || '') ? b.songId : '' };
+  const order = { id, createdAt: new Date().toISOString(), status: 'new', paid: false, details: { ...b, lyrics: undefined, songId: undefined, translation: undefined, lyrics2: undefined },
+    lyrics: clip(b.lyrics, 4000), translation: clip(b.translation, 4000),
+    bundle: !!b.bundle, lyrics2: b.bundle ? clip(b.lyrics2, 4000) : '', songLang2: b.bundle && ['ar', 'en'].includes(b.songLang2) ? b.songLang2 : '', songId: /^[a-f0-9]{24}$/.test(b.songId || '') ? b.songId : '' };
   fs.writeFileSync(path.join(DATA, 'orders', id + '.json'), JSON.stringify(order, null, 2));
   return order;
 }
@@ -280,15 +281,15 @@ function songPage(o) {
   const title = en ? `A song for ${o.details.name || ''} 🎶` : `أغنية لـ${o.details.name || ''} 🎶`;
   return PAGE(title, `<h1>${en ? 'A song for ' + name : 'أغنية لـ' + name} 🎶</h1>
 <p class="sub">${o.details.from ? esc(o.details.from) + ' · ' : ''}${en ? 'Made just for them on Aghnitak' : 'معمولة مخصوص بالاسم في أغنيتك'}</p>
-<div class="card">${audio}</div><div class="card"><p class="l" dir="auto">${esc(o.lyrics)}</p>${trans}</div>
+<div class="card">${audio}</div><div class="card"><p class="l" dir="auto">${esc(o.lyrics)}</p>${trans}</div>${o.lyrics2 ? `<div class="card"><p class="sub">${o.songLang2 === 'en' ? 'English' : 'العربي'}</p><p class="l" dir="auto">${esc(o.lyrics2)}</p></div>` : ''}
 <a class="cta" href="/${en ? '?lang=en' : ''}">${en ? 'Make a song for someone you love' : 'اعمل أغنية لزول عزيز عليك'}</a>`, en);
 }
 function adminPage() {
   const files = fs.readdirSync(path.join(DATA, 'orders')).filter(f => f.endsWith('.json'));
   const orders = files.map(f => JSON.parse(fs.readFileSync(path.join(DATA, 'orders', f), 'utf8'))).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const rows = orders.map(o => `<tr><td>${esc(o.createdAt.slice(0, 16).replace('T', ' '))}<br><a href="/s/${o.id}">${o.id}</a></td>
-<td><b>${esc(o.details.name || '')}</b><br>${esc(OCC_AR[o.details.occasion] || '')} · ${esc(STYLE_AR[o.details.style] || '')}<br>${o.songId ? 'فيها أغنية ✓' : 'محتاجة أغنية'}</td>
-<td><details><summary>التفاصيل والكلمات</summary><pre>${esc(brief(o.details))}\n\n${esc(o.lyrics)}</pre></details></td></tr>`).join('');
+<td><b>${esc(o.details.name || '')}</b><br>${esc(OCC_AR[o.details.occasion] || '')} · ${esc(STYLE_AR[o.details.style] || '')}<br>${o.songId ? 'فيها أغنية ✓' : 'محتاجة أغنية'}${o.bundle ? '<br><b>باقة: أغنيتين (عربي + إنجليزي)</b>' : ''}</td>
+<td><details><summary>التفاصيل والكلمات</summary><pre>${esc(brief(o.details))}\n\n${esc(o.lyrics)}${o.lyrics2 ? '\n\n— ' + (o.songLang2 === 'en' ? 'English' : 'العربي') + ' —\n' + esc(o.lyrics2) : ''}</pre></details></td></tr>`).join('');
   return PAGE('الطلبات — أغنيتك', `<h1>الطلبات</h1><p class="sub">${orders.length} طلب</p><table><tr><th>التاريخ</th><th>الطلب</th><th>كل التفاصيل</th></tr>${rows}</table>`);
 }
 const authorised = req => {
