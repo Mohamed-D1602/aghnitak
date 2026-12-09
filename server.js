@@ -31,6 +31,20 @@ const STYLES = {
   pop:     ['classic Khartoum orchestra sound of the 1970s-80s', 'violin section playing the melody in unison', 'accordion and saxophone answering phrases', 'oud', 'electric bass', 'bongos and congas'],
   hamasa:  ['Sudanese hamasa praise song', 'proud and heroic', 'female lead chanting praise', 'women chorus answering every line', 'strong dalooka drum', 'handclaps', 'zaghareet', 'raw traditional wedding sound']
 };
+// English and mixed songs: natural English vocals with a Sudanese flavour in the music.
+const GLOBAL_EN = ['heartfelt personal gift song', 'sung in clear natural English', 'native English vocal, no accent',
+  'subtle Sudanese flavour: oud, dalooka hand-drum rhythm, pentatonic hooks', 'chorus repeats the hook line'];
+const GLOBAL_MIX = ['heartfelt personal gift song', 'verses sung in natural English', 'chorus sung in Sudanese Arabic dialect',
+  'Sudanese accent on the Arabic lines, qaf pronounced as hard g', 'strictly pentatonic melody', 'oud, dalooka drum and handclaps'];
+const NEGATIVE_AR = NEGATIVE;
+const NEGATIVE_EN = NEGATIVE.filter(n => n !== 'English lyrics');
+const STYLES_EN = {
+  haqiba:  ['warm vintage acoustic ballad', 'oud and gentle percussion', 'vocal-centred'],
+  seera:   ['joyful wedding celebration song', 'dalooka drum', 'handclaps', 'group chorus'],
+  dalooka: ['upbeat celebration song', 'dalooka drum 6/8 rhythm', 'handclaps', 'group chorus answering lines'],
+  pop:     ['modern warm pop', 'violin and oud colour', 'bass and light percussion'],
+  hamasa:  ['proud anthem-like praise song', 'strong drums', 'handclaps', 'group chorus answering every line']
+};
 const MOOD_EN = { joy: 'joyful celebratory', pride: 'proud and heroic', longing: 'tender, nostalgic longing', romance: 'romantic and warm', fun: 'playful and fun', calm: 'calm, gentle and warm' };
 const TEMPO_EN = { slow: 'slow tempo', mid: 'medium tempo', fast: 'fast upbeat tempo' };
 
@@ -49,6 +63,33 @@ const REL_AR = { mum: 'أمه/أمها (المُهدي ولدها أو بتها)
   grand: 'حبوبة أو جد المُهدي', self: 'المُهدي نفسه', other: 'زول عزيز', sib: 'أخو أو أخت المُهدي' };
 const MOOD_AR = { joy: 'فرح', pride: 'حماسة وفخر', longing: 'حنين وشوق', romance: 'رومانسي', fun: 'مرح وضحك', calm: 'هادي ودافي' };
 const TEMPO_AR = { slow: 'هادي', mid: 'متوسط', fast: 'سريع' };
+
+const LANG_AR = { ar: 'عربي سوداني', en: 'English (إنجليزي)', mix: 'مخلوط: المقاطع بالإنجليزي والكورس بالعربي السوداني' };
+
+const LYRIC_RULES_EN = `You are an expert songwriter who writes personal gift songs in natural, warm, modern English for Sudanese families and their loved ones.
+The customer's details may be written in Arabic or English: understand them and write the song in ENGLISH.
+Rules:
+1. Clear rhyme in every verse; short, singable lines. Natural spoken English, no clichés like "you light up my world" unless made personal.
+2. Structure with tags: [Verse], [Chorus] with the chorus answer in (brackets), [Verse], [Bridge], [Chorus].
+3. MAKE IT PERSONAL: weave in the real details (the phrase they always say — keep it in its original language, ideally in the chorus — the memory, the moment, what they love, their town, the other names, the wish, the answers). A listener who knows the person must recognise them. Never invent facts that contradict the details.
+4. A light Sudanese touch is welcome where it fits naturally (e.g. "Yumma" for mum, "Habooba" for grandma, a Sudanese town or food), but never more than one or two Arabic words per verse.
+5. Pronouns must match the person's gender and the relationship. Write Arabic names in English letters as the family would (e.g. Amna, Mohamed).
+6. Use the name in the chorus and at least 3 times overall.
+7. Match the requested style, mood and tempo. Praise and love only: no politics, tribes, weapons or insults. Respect the "avoid" list strictly.
+8. Length: about 2–3 minutes when sung (16–24 lines). Each verse 4 lines; the chorus 2 lines, each answered in (brackets).
+Return ONLY JSON, no other text: {"versions": ["lyrics 1", "lyrics 2", "lyrics 3"]} — three clearly different versions.`;
+
+const LYRIC_RULES_MIX = `You are an expert songwriter for Sudanese families. Write a personal gift song that MIXES languages:
+the verses and bridge in natural, warm English, and the chorus in authentic Khartoum Sudanese Arabic dialect (never Egyptian, Gulf or Classical).
+The customer's details may be in Arabic or English: understand them either way.
+Rules:
+1. Strong rhyme in every part; short singable lines. The Arabic chorus uses normal Arabic spelling with تشكيل on the name.
+2. Structure with tags: [Verse] (English), [Chorus] (Sudanese Arabic, each line answered in (brackets)), [Verse] (English), [Bridge] (English, may end with one Arabic call-and-response line), [Chorus].
+3. MAKE IT PERSONAL: weave in the real details (the phrase they always say — in its original language, ideally in the chorus — the memory, the moment, what they love, their town, the names, the wish). Never invent facts that contradict them.
+4. Grammar and pronouns must match the person's gender in both languages. Name in the chorus, at least 3 times overall.
+5. Sudanese Arabic only in the chorus: never Classical words like سوف، الذي، هذا، ليس، أريد، جداً.
+6. Match the style, mood and tempo. Praise and love only. Respect the "avoid" list strictly. 16–24 lines.
+Return ONLY JSON, no other text: {"versions": ["lyrics 1", "lyrics 2", "lyrics 3"]} — three clearly different versions.`;
 
 const LYRIC_RULES = `You are an expert Sudanese poet. You write personal gift songs in authentic Khartoum Sudanese Arabic dialect — never Egyptian, Gulf or Classical Arabic.
 Rules:
@@ -82,6 +123,9 @@ Example of the quality and voice expected (a حماسة for a groom — for insp
 
 Return ONLY JSON, no other text: {"versions": ["lyrics 1", "lyrics 2", "lyrics 3"]} — three clearly different versions, each with a different rhyme.`;
 
+const QUESTION_RULES_EN = `You help a customer give personal details for a personalised gift song for a Sudanese family. Read what they wrote and ask exactly 3 short, warm follow-up questions in simple English that would bring out specific, song-worthy details they have NOT given yet (a habit, a funny moment, how others describe the person, a place, a sound, a smell). Use the person's name and the right pronouns for their gender. Never ask for addresses, phone numbers, money, health, religion, tribe or politics.
+Return ONLY JSON: {"questions": ["...", "...", "..."]}`;
+
 const QUESTION_RULES = `You help a customer give personal details for a Sudanese gift song. Read what they wrote and ask exactly 3 short, warm follow-up questions in Sudanese Arabic dialect that would bring out specific, song-worthy details they have NOT given yet (a habit, a funny moment, how others describe the person, a place, a sound, a smell). Use the person's name, and match the grammar to their gender (هو/هي) given in the details. Never ask for addresses, phone numbers, money, health, religion, tribe or politics.
 Return ONLY JSON: {"questions": ["...", "...", "..."]}`;
 
@@ -110,6 +154,7 @@ function brief(b) {
   add('الإحساس', MOOD_AR[b.mood]);
   add('الإيقاع', TEMPO_AR[b.tempo]);
   add('الصوت', b.voice === 'm' ? 'رجالي' : 'نسائي');
+  add('لغة الأغنية', LANG_AR[b.songLang] || LANG_AR.ar);
   add('حاجات ممنوعة في الأغنية', b.avoid);
   return L.join('\n');
 }
@@ -126,14 +171,26 @@ async function openai(instructions, input) {
     (data.output || []).flatMap(o => o.content || []).filter(c => c.type === 'output_text').map(c => c.text).join('');
   return JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
 }
+const songLangOf = b => ['en', 'mix'].includes(b.songLang) ? b.songLang : 'ar';
+// Rules for the song's language. If the customer reads the app in another language than the song,
+// we also ask for a line-by-line translation so they understand what they're buying.
+function lyricRules(b) {
+  const lang = songLangOf(b), ui = b.uiLang === 'en' ? 'en' : 'ar';
+  let rules = lang === 'en' ? LYRIC_RULES_EN : lang === 'mix' ? LYRIC_RULES_MIX : LYRIC_RULES;
+  const need = (lang === 'en' && ui === 'ar') ? 'Sudanese Arabic' : (lang !== 'en' && ui === 'en') ? 'English' : '';
+  if (need) rules = rules.replace(/Return ONLY JSON[\s\S]*$/, `Return ONLY JSON, no other text: {"versions": ["lyrics 1", "lyrics 2", "lyrics 3"], "translations": ["translation 1", "translation 2", "translation 3"]} — three clearly different versions, and for each a simple line-by-line ${need} translation (same tags and line breaks) so the customer understands it.`);
+  return { rules, translate: !!need };
+}
 async function makeLyrics(b) {
-  const json = await openai(LYRIC_RULES, brief(b));
+  const { rules, translate } = lyricRules(b);
+  const json = await openai(rules, brief(b));
   const versions = (json.versions || []).map(v => String(v).trim()).filter(Boolean).slice(0, 3);
   if (!versions.length) throw new Error('no lyrics returned');
-  return versions;
+  const translations = translate && Array.isArray(json.translations) ? json.translations.map(t => String(t || '').trim()).slice(0, versions.length) : [];
+  return { versions, translations };
 }
 async function makeQuestions(b) {
-  const json = await openai(QUESTION_RULES, brief(b));
+  const json = await openai(b.uiLang === 'en' ? QUESTION_RULES_EN : QUESTION_RULES, brief(b));
   const qs = (json.questions || []).map(q => clip(q, 160)).filter(Boolean).slice(0, 3);
   if (!qs.length) throw new Error('no questions returned');
   return qs;
@@ -158,10 +215,14 @@ async function speak({ text, voice }) {
   return { audio: Buffer.from(await res.arrayBuffer()), type: res.headers.get('content-type') || 'audio/mpeg' };
 }
 
-function plan({ lyrics, style, voice, mood, tempo }) {
+function plan({ lyrics, style, voice, mood, tempo, songLang }) {
   const lines = toSudaneseSound(lyrics || '').split('\n').map(s => s.trim()).filter(s => s && !/^\[/.test(s)).slice(0, 16);
   if (!lines.length) throw new Error('no lyrics');
-  const styles = [...GLOBAL, ...(STYLES[style] || STYLES.pop), voice === 'm' ? 'male lead vocal' : 'female lead vocal',
+  const lang = songLangOf({ songLang });
+  const base = lang === 'en' ? [...GLOBAL_EN, ...(STYLES_EN[style] || STYLES_EN.pop)]
+    : lang === 'mix' ? [...GLOBAL_MIX, ...(STYLES[style] || STYLES.pop)] : [...GLOBAL, ...(STYLES[style] || STYLES.pop)];
+  const NEGATIVE = lang === 'ar' ? NEGATIVE_AR : NEGATIVE_EN;
+  const styles = [...base, voice === 'm' ? 'male lead vocal' : 'female lead vocal',
     ...(MOOD_EN[mood] ? [MOOD_EN[mood]] : []), ...(TEMPO_EN[tempo] ? [TEMPO_EN[tempo]] : [])];
   const verse = lines.slice(0, Math.ceil(lines.length / 2));
   const chorus = lines.slice(Math.ceil(lines.length / 2));
@@ -176,7 +237,7 @@ function plan({ lyrics, style, voice, mood, tempo }) {
 // Songs are saved by a hash of what was asked for, so the same request is never paid for twice
 // and the order's song page can play it later.
 async function makeSong(body) {
-  const id = crypto.createHash('sha256').update(JSON.stringify([body.lyrics, body.style, body.voice, body.mood, body.tempo, MODEL])).digest('hex').slice(0, 24);
+  const id = crypto.createHash('sha256').update(JSON.stringify([body.lyrics, body.style, body.voice, body.mood, body.tempo, songLangOf(body), MODEL])).digest('hex').slice(0, 24);
   const file = path.join(DATA, 'songs', id);
   if (fs.existsSync(file + '.bin')) return { id, audio: fs.readFileSync(file + '.bin'), type: fs.readFileSync(file + '.type', 'utf8') };
   const res = await fetch((process.env.ELEVENLABS_BASE_URL || 'https://api.elevenlabs.io') + '/v1/music?output_format=mp3_44100_128', {
@@ -194,30 +255,33 @@ async function makeSong(body) {
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function saveOrder(b) {
   const id = crypto.randomBytes(6).toString('base64url');
-  const order = { id, createdAt: new Date().toISOString(), status: 'new', paid: false, details: { ...b, lyrics: undefined, songId: undefined },
-    lyrics: clip(b.lyrics, 4000), songId: /^[a-f0-9]{24}$/.test(b.songId || '') ? b.songId : '' };
+  const order = { id, createdAt: new Date().toISOString(), status: 'new', paid: false, details: { ...b, lyrics: undefined, songId: undefined, translation: undefined },
+    lyrics: clip(b.lyrics, 4000), translation: clip(b.translation, 4000), songId: /^[a-f0-9]{24}$/.test(b.songId || '') ? b.songId : '' };
   fs.writeFileSync(path.join(DATA, 'orders', id + '.json'), JSON.stringify(order, null, 2));
   return order;
 }
 const loadOrder = id => /^[A-Za-z0-9_-]{6,12}$/.test(id) && fs.existsSync(path.join(DATA, 'orders', id + '.json'))
   ? JSON.parse(fs.readFileSync(path.join(DATA, 'orders', id + '.json'), 'utf8')) : null;
 
-const PAGE = (title, body) => `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="أغنية سودانية معمولة مخصوص بالاسم 🎶">
+const PAGE = (title, body, en) => `<!doctype html><html lang="${en ? 'en' : 'ar'}" dir="${en ? 'ltr' : 'rtl'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${en ? 'A personal song made just for them 🎶' : 'أغنية سودانية معمولة مخصوص بالاسم 🎶'}">
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>body{margin:0;background:#EFE4D3;font-family:Tajawal,sans-serif;color:#2A1A14}.w{max-width:440px;margin:0 auto;min-height:100vh;background:#FBF6EE;padding:28px 20px;box-sizing:border-box}
 h1{font-family:'Reem Kufi',sans-serif;color:#A33B20;margin:0 0 6px;font-size:28px}.sub{color:#6B5345;margin:0 0 20px}.card{background:#fff;border:1.5px solid #EADCC8;border-radius:18px;padding:16px;margin:16px 0}
-p.l{white-space:pre-line;font-size:18px;line-height:1.9;margin:0}audio{width:100%;margin-top:6px}a.cta{display:block;text-align:center;background:#A33B20;color:#fff;padding:16px;border-radius:16px;text-decoration:none;font-weight:700;margin-top:18px}
+p.l{white-space:pre-line;font-size:18px;line-height:1.9;margin:0}p.t{white-space:pre-line;color:#6B5345;font-size:15px;line-height:1.7;margin:12px 0 0;border-top:1px dashed #EADCC8;padding-top:12px}audio{width:100%;margin-top:6px}a.cta{display:block;text-align:center;background:#A33B20;color:#fff;padding:16px;border-radius:16px;text-decoration:none;font-weight:700;margin-top:18px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #EADCC8;padding:8px;text-align:right;vertical-align:top}th{color:#A33B20}pre{white-space:pre-wrap;font-family:inherit;margin:0}</style></head><body><div class="w">${body}</div></body></html>`;
 
 function songPage(o) {
-  const name = esc(o.details.name || '');
+  const en = o.details.uiLang === 'en', name = esc(o.details.name || '');
   const audio = o.songId && fs.existsSync(path.join(DATA, 'songs', o.songId + '.bin'))
-    ? `<audio controls preload="metadata" src="/audio/${o.songId}"></audio>` : '<p class="sub">الأغنية بتوصلك خلال ٢٤ ساعة على نفس الرابط ده.</p>';
-  return PAGE(`أغنية لـ${o.details.name || ''} 🎶`, `<h1>أغنية لـ${name} 🎶</h1>
-<p class="sub">${o.details.from ? esc(o.details.from) + ' · ' : ''}معمولة مخصوص بالاسم في أغنيتك</p>
-<div class="card">${audio}</div><div class="card"><p class="l">${esc(o.lyrics)}</p></div>
-<a class="cta" href="/">اعمل أغنية لزول عزيز عليك</a>`);
+    ? `<audio controls preload="metadata" src="/audio/${o.songId}"></audio>`
+    : `<p class="sub">${en ? 'Your song will arrive within 24 hours at this same link.' : 'الأغنية بتوصلك خلال ٢٤ ساعة على نفس الرابط ده.'}</p>`;
+  const trans = o.translation ? `<p class="t" dir="auto">${esc(o.translation)}</p>` : '';
+  const title = en ? `A song for ${o.details.name || ''} 🎶` : `أغنية لـ${o.details.name || ''} 🎶`;
+  return PAGE(title, `<h1>${en ? 'A song for ' + name : 'أغنية لـ' + name} 🎶</h1>
+<p class="sub">${o.details.from ? esc(o.details.from) + ' · ' : ''}${en ? 'Made just for them on Aghnitak' : 'معمولة مخصوص بالاسم في أغنيتك'}</p>
+<div class="card">${audio}</div><div class="card"><p class="l" dir="auto">${esc(o.lyrics)}</p>${trans}</div>
+<a class="cta" href="/${en ? '?lang=en' : ''}">${en ? 'Make a song for someone you love' : 'اعمل أغنية لزول عزيز عليك'}</a>`, en);
 }
 function adminPage() {
   const files = fs.readdirSync(path.join(DATA, 'orders')).filter(f => f.endsWith('.json'));
@@ -248,7 +312,7 @@ http.createServer(async (req, res) => {
     const p = url.pathname;
     if (req.method === 'POST' && p === '/api/lyrics') {
       if (!OPENAI_KEY) return text(res, 503, 'OPENAI_API_KEY is not set on the server');
-      return send(res, 200, 'application/json; charset=utf-8', JSON.stringify({ versions: await makeLyrics(await readJson(req)) }));
+      return send(res, 200, 'application/json; charset=utf-8', JSON.stringify(await makeLyrics(await readJson(req))));
     }
     if (req.method === 'POST' && p === '/api/questions') {
       if (!OPENAI_KEY) return text(res, 503, 'OPENAI_API_KEY is not set on the server');

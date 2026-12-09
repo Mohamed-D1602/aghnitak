@@ -131,6 +131,65 @@
     ];
   }
 
-  root.AghnitakTemplates = { build };
-  if (typeof module !== 'undefined') module.exports = { build };
+  // ---------- English songs (used when the AI is not available) ----------
+  // d.qualitiesEn holds the English quality words; d.name may be in Arabic or English letters.
+  function buildEn(d) {
+    const f = d.gender === 'f';
+    const g = (m, w) => (f ? w : m);
+    const he = g('he', 'she'), his = g('his', 'her'), him = g('him', 'her');
+    const N = d.name || g('my dear', 'my dear');
+    const NK = d.nickname || N;
+    const occ = d.occasion, rel = d.relation;
+    const callName = { mum: 'Yumma', dad: 'Abooy', grand: 'Habooba' }[rel];
+    const q = (d.qualitiesEn || []).slice(0, 3).map(x => x.toLowerCase());
+    const qLine = q.length ? `So ${q.length > 1 ? q.slice(0, -1).join(', ') + ' and ' + q[q.length - 1] : q[0]}… that's who you are` : `You shine like the brightest star`;
+    const occLine = {
+      wedding: 'Tonight is your wedding, the whole town sings', engage: 'A ring and a promise, and joy that it brings',
+      bday: 'Another year older, another year bright', eid: 'Eid Mubarak, my dear, may your days be light',
+      grad: 'You worked and you made it, the cap in the air', newborn: 'A little new blessing, the answer to prayer',
+      success: 'You did it, we knew it, you\'re standing so tall', ghurba: 'Though miles lie between us, I\'m home when you call',
+      mother: 'For every sunrise you gave us, for all', thanks: 'For every kind thing that you did, thank you'
+    }[occ] || 'Some people are home, and for me that is you';
+    const phrase = d.phrase ? [`And you always say «${d.phrase}»`, `(«${d.phrase}»)`] : [];
+    const details = [
+      d.hometown ? `From ${d.hometown} with a heart so wide` : null,
+      d.loves ? g(`He loves ${d.loves}, and we love him`, `She loves ${d.loves}, and we love her`) : null,
+      d.occasionDetail && (occ === 'wedding' || occ === 'engage') ? `And ${d.occasionDetail} right by your side` : null,
+      d.names ? `${d.names} are with you, full of pride` : null,
+      d.wish ? `I wish you ${d.wish}, every day of your life` : null,
+      d.from ? `This song is ${/^from\s/i.test(d.from) ? d.from : 'from ' + d.from}, with love inside` : null
+    ].filter(Boolean);
+    const detailBlock = details.length ? ['', '[Verse]', ...details] : [];
+    const song = (...parts) => parts.flat().filter(x => x !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    const chorus1 = [`${N}, ${N}, you're the light in my day`, `(the light in my day, the light in my day)`,
+      callName ? `${callName}, ${callName}, don't you ever go away` : `${NK}, ${NK}, don't you ever go away`, `(don't ever go away)`];
+    const chorus2 = [`Oh ${NK}, this one's for you`, `(this one's for you, this one's for you)`,
+      `Every word, every note, every line is true`, `(every line is true)`];
+    return [
+      song('[Verse]', `${N}, I've been thinking 'bout the things you do`, occLine, qLine, `There's nobody else in this world like you`, '',
+        '[Chorus]', chorus1, phrase, detailBlock, '', '[Bridge]', `Who's the one we love? (${NK}!)`, `Who's the one we're proud of? (${NK}!)`, '', '[Chorus]', chorus1),
+      song('[Verse]', `When the world gets heavy and the night gets long`, `I think of ${N} and I find my song`, occLine, qLine, '',
+        '[Chorus]', chorus2, phrase, detailBlock, '', '[Bridge]', g(`He's the reason that we smile`, `She's the reason that we smile`),
+        `(${NK}! ${NK}!)`, '', '[Chorus]', chorus2)
+    ];
+  }
+
+  // Mixed: English verses, Sudanese Arabic chorus taken from the Arabic template.
+  function buildMix(d) {
+    const ar = build(d), en = buildEn(d);
+    const chorusOf = t => { const m = t.split('\n'); const i = m.indexOf('[Chorus]'); if (i < 0) return []; const out = []; for (let k = i; k < m.length && m[k] !== ''; k++) out.push(m[k]); return out; };
+    return en.map((t, i) => {
+      const arChorus = chorusOf(ar[i % ar.length]);
+      if (!arChorus.length) return t;
+      const lines = t.split('\n'), res = [];
+      for (let k = 0; k < lines.length; k++) {
+        if (lines[k] === '[Chorus]') { res.push(...arChorus); while (k + 1 < lines.length && lines[k + 1] !== '' && !/^\[/.test(lines[k + 1])) k++; }
+        else res.push(lines[k]);
+      }
+      return res.join('\n');
+    });
+  }
+
+  root.AghnitakTemplates = { build, buildEn, buildMix };
+  if (typeof module !== 'undefined') module.exports = { build, buildEn, buildMix };
 })(typeof window !== 'undefined' ? window : globalThis);

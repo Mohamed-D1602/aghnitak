@@ -30,7 +30,9 @@ function start(port, state) {
           res.writeHead(200, { 'Content-Type': 'application/json' });
           const payload = /\{"questions"/.test(parsed.instructions || '')
             ? { questions: ['شنو أكتر حاجة بتضحّك أحمد؟', 'أصحابو بيوصفوه كيف؟', 'وين أحلى مكان بيحب يقعد فيه؟'] }
-            : { versions: VERSIONS };
+            : /"translations"/.test(parsed.instructions || '')
+              ? { versions: VERSIONS, translations: ['[Verse]\nOh Ahmed, light of my eyes\nMy heart is with you in joy', 'Second version, Ahmed', 'Third version, Ahmed'] }
+              : { versions: VERSIONS };
           return res.end(JSON.stringify({ output: [{ type: 'message', content: [{ type: 'output_text',
             text: 'Here you go: ' + JSON.stringify(payload) }] }] }));
         }

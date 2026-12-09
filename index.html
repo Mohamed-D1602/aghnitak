@@ -31,7 +31,7 @@ input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 .wrap{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:500;padding:8px 12px;cursor:pointer;text-align:center}
 .chip small{display:block;font-size:12px;opacity:.85;margin-top:2px;font-weight:400}
-.chip.big{text-align:right;font-weight:700}
+.chip.big{text-align:start;font-weight:700}
 .chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .ghost{min-height:46px;border-radius:12px;border:1.5px dashed var(--accent);background:#FFF8F3;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
 footer{position:sticky;bottom:0;padding:12px 20px 22px;background:var(--bg);border-top:1px solid #EADCC8;display:flex;flex-direction:column;gap:10px}
@@ -65,44 +65,54 @@ textarea.lyrics-edit{font-size:16px;min-height:220px}
 .done{align-items:center;text-align:center;justify-content:center}
 .wa{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:16px;background:var(--green);color:#fff;font-weight:700;font-size:17px;text-decoration:none}
 .demo{font-size:12px;color:var(--muted);text-align:center;padding:0 20px 14px}
+[dir="ltr"] .back svg{transform:scaleX(-1)}
+.hright{display:flex;align-items:center;gap:8px}
+.lang{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--accent);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.lyrics{white-space:normal}.lyrics .ln{display:block;min-height:1em;text-align:start}
+.trans p,textarea.lyrics-edit{unicode-bidi:plaintext;text-align:start}
+.trans{border-top:1px dashed #EADCC8;padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.trans p{margin:0;font-size:15px;line-height:1.7;color:var(--muted);white-space:pre-line}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <button class="back" id="back" aria-label="رجوع" hidden>
+    <button class="back" id="back" aria-label="رجوع" data-enaria="Back" hidden>
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1A14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
     </button>
-    <div class="logo" id="logo">أغنيتك</div>
-    <div class="pill" id="step-pill">الخطوة ١ من ٤</div>
+    <div class="logo" id="logo" data-en="Aghnitak">أغنيتك</div>
+    <div class="hright">
+      <button class="lang" id="lang" type="button" lang="en" aria-label="Switch to English">English</button>
+      <div class="pill" id="step-pill">الخطوة ١ من ٤</div>
+    </div>
   </header>
   <div class="bar"><i id="bar" style="width:25%"></i></div>
 
   <!-- STEP 1: the person and the occasion -->
   <section id="s1">
     <main>
-      <h1>أغنية باسم الزول العزيز عليك</h1>
-      <p class="lead">كل ما تحكي لينا أكتر، كل ما الأغنية تطلع أحلى وأقرب ليه.</p>
+      <h1 data-en="A song with the name of someone you love">أغنية باسم الزول العزيز عليك</h1>
+      <p class="lead g" data-f="كل ما تحكي لينا أكتر، كل ما الأغنية تطلع أحلى وأقرب ليها." data-en="The more you tell us, the more the song will sound like them.">كل ما تحكي لينا أكتر، كل ما الأغنية تطلع أحلى وأقرب ليه.</p>
       <div class="field">
-        <label class="label" for="name">الأغنية لمنو؟</label>
-        <input id="name" placeholder="اكتب الاسم… مثلاً: سَلْمى" autocomplete="off">
-        <span class="hint">أضف التشكيل عشان الاسم يتغنّى صاح (مثلاً: أَحْمَد، سَلْمَى)</span>
+        <label class="label" for="name" data-en="Who is the song for?">الأغنية لمنو؟</label>
+        <input id="name" placeholder="اكتب الاسم… مثلاً: سَلْمى" data-enph="Their name… e.g. Salma" autocomplete="off">
+        <span class="hint" data-en="Tip: you can also add the Arabic spelling, e.g. Salma / سَلْمى, so it is sung right.">أضف التشكيل عشان الاسم يتغنّى صاح (مثلاً: أَحْمَد، سَلْمَى)</span>
       </div>
       <div class="field">
-        <label class="label" for="nick">اسم الدلع أو اللقب <span class="opt">(اختياري)</span></label>
-        <input id="nick" placeholder="مثلاً: حمودي، سلسبيل، أبو الشباب" autocomplete="off">
+        <label class="label" for="nick"><span data-en="Nickname">اسم الدلع أو اللقب</span> <span class="opt" data-en="(optional)">(اختياري)</span></label>
+        <input id="nick" placeholder="مثلاً: حمودي، سلسبيل، أبو الشباب" data-enph="e.g. Hamoudi, Lulu, Abu Al-Shabab" autocomplete="off">
       </div>
       <div class="field">
-        <span class="label">هو ولا هي؟</span>
+        <span class="label" data-en="He or she?">هو ولا هي؟</span>
         <div class="grid2" data-group="gender"></div>
       </div>
       <div class="field">
-        <span class="label">علاقتك بيه/بيها</span>
+        <span class="label" data-en="They are your…">علاقتك بيه/بيها</span>
         <div class="grid3" data-group="rel"></div>
       </div>
       <div class="field">
-        <span class="label">المناسبة</span>
+        <span class="label" data-en="The occasion">المناسبة</span>
         <div class="wrap" data-group="occ"></div>
       </div>
       <div class="field" id="occDetailRow" hidden>
@@ -110,91 +120,96 @@ textarea.lyrics-edit{font-size:16px;min-height:220px}
         <input id="occDetail" autocomplete="off">
       </div>
       <div class="field">
-        <label class="label" for="from">الأغنية من منو؟ <span class="opt">(اختياري)</span></label>
-        <input id="from" placeholder="مثلاً: من أختك فاطمة، من أولادك، من شلة الجامعة" autocomplete="off">
+        <label class="label" for="from"><span data-en="Who is it from?">الأغنية من منو؟</span> <span class="opt" data-en="(optional)">(اختياري)</span></label>
+        <input id="from" placeholder="مثلاً: من أختك فاطمة، من أولادك، من شلة الجامعة" data-enph="e.g. from your sister Fatima, from your children" autocomplete="off">
       </div>
       <div class="err" id="err1" role="alert"></div>
     </main>
-    <footer><button class="cta" data-next="2">التالي: حكايتكم</button></footer>
+    <footer><button class="cta" data-next="2" data-en="Next: your story">التالي: حكايتكم</button></footer>
   </section>
 
   <!-- STEP 2: the story -->
   <section id="s2" hidden>
     <main>
       <h1 id="s2title">احكي لينا عنه</h1>
-      <div class="meter" aria-live="polite"><div class="meter-top"><span>قوة الحكاية</span><span id="meterText">ضعيفة</span></div><div class="meter-bar"><i id="meterBar"></i></div><span class="hint" id="meterTip">أضف تفاصيل حقيقية: الأغنية بتطلع خاصة بيه هو بس.</span></div>
+      <div class="meter" aria-live="polite"><div class="meter-top"><span data-en="Story strength">قوة الحكاية</span><span id="meterText">ضعيفة</span></div><div class="meter-bar"><i id="meterBar"></i></div><span class="hint" id="meterTip">أضف تفاصيل حقيقية: الأغنية بتطلع خاصة بيه هو بس.</span></div>
       <div class="field">
-        <span class="label"><span class="g" data-f="أكتر صفاتها">أكتر صفاته</span> <span class="opt">(اختار لحدي ٥)</span></span>
+        <span class="label"><span class="g" data-f="أكتر صفاتها" data-en="His best qualities" data-enf="Her best qualities">أكتر صفاته</span> <span class="opt" data-en="(pick up to 5)">(اختار لحدي ٥)</span></span>
         <div class="wrap" data-group="qual" data-multi="5"></div>
       </div>
       <div class="field">
-        <label class="label" for="phrase"><span class="g" data-f="كلمة أو جملة دايماً بتقولها">كلمة أو جملة دايماً بيقولها</span></label>
-        <input id="phrase" class="detail" placeholder="مثلاً: «يا زول إنت ما بتتغيّر» أو «الله كريم»" autocomplete="off">
+        <label class="label" for="phrase"><span class="g" data-f="كلمة أو جملة دايماً بتقولها" data-en="Something he always says" data-enf="Something she always says">كلمة أو جملة دايماً بيقولها</span></label>
+        <input id="phrase" class="detail" placeholder="مثلاً: «يا زول إنت ما بتتغيّر» أو «الله كريم»" data-enph="e.g. “Allah kareem” or “Don’t worry, habibi”" autocomplete="off">
       </div>
       <div class="field">
-        <label class="label" for="memory"><span class="g" data-f="كيف اتعرفتو، أو أول ذكرى معاها">كيف اتعرفتو، أو أول ذكرى معاه</span></label>
-        <textarea id="memory" class="detail short" placeholder="اتلاقينا في جامعة الخرطوم سنة ٢٠١٥…"></textarea>
+        <label class="label" for="memory"><span class="g" data-f="كيف اتعرفتو، أو أول ذكرى معاها" data-en="How you met, or your first memory with him" data-enf="How you met, or your first memory with her">كيف اتعرفتو، أو أول ذكرى معاه</span></label>
+        <textarea id="memory" class="detail short" placeholder="اتلاقينا في جامعة الخرطوم سنة ٢٠١٥…" data-enph="We met at the University of Khartoum in 2015…"></textarea>
       </div>
       <div class="field">
-        <label class="label" for="moment">موقف ما بتنساهو</label>
-        <textarea id="moment" class="detail short" placeholder="يوم وقف معاي لمّن… / يوم ضحكنا لحدي ما…" data-fph="يوم وقفت معاي لمّن… / يوم ضحكنا لحدي ما…"></textarea>
+        <label class="label" for="moment" data-en="A moment you’ll never forget">موقف ما بتنساهو</label>
+        <textarea id="moment" class="detail short" placeholder="يوم وقف معاي لمّن… / يوم ضحكنا لحدي ما…" data-fph="يوم وقفت معاي لمّن… / يوم ضحكنا لحدي ما…" data-enph="The day he stood by me when… / the day we laughed until…" data-enfph="The day she stood by me when… / the day we laughed until…"></textarea>
       </div>
       <div class="field">
-        <label class="label" for="loves"><span class="g" data-f="حاجات بتحبها">حاجات بيحبها</span></label>
-        <input id="loves" class="detail" placeholder="أكل، مكان، فريق، هواية… مثلاً: الشاي باللبن، النيل، الهلال" autocomplete="off">
+        <label class="label" for="loves"><span class="g" data-f="حاجات بتحبها" data-en="Things he loves" data-enf="Things she loves">حاجات بيحبها</span></label>
+        <input id="loves" class="detail" placeholder="أكل، مكان، فريق، هواية… مثلاً: الشاي باللبن، النيل، الهلال" data-enph="Food, places, a team, a hobby… e.g. milk tea, the Nile, Al-Hilal" autocomplete="off">
       </div>
       <div class="field">
-        <label class="label" for="hometown"><span class="g" data-f="حلّتها أو مدينتها">حلّته أو مدينته</span></label>
-        <input id="hometown" class="detail" placeholder="مثلاً: العمارات، أمدرمان، مدني، بورتسودان" autocomplete="off">
+        <label class="label" for="hometown"><span class="g" data-f="حلّتها أو مدينتها" data-en="His hometown or neighbourhood" data-enf="Her hometown or neighbourhood">حلّته أو مدينته</span></label>
+        <input id="hometown" class="detail" placeholder="مثلاً: العمارات، أمدرمان، مدني، بورتسودان" data-enph="e.g. Omdurman, Wad Madani, Port Sudan, London" autocomplete="off">
       </div>
       <div class="field">
-        <label class="label" for="names">أسماء تانية تحب تجي في الأغنية</label>
-        <input id="names" class="detail" placeholder="مثلاً: أمو آمنة، أولادو عمر وريم" data-fph="مثلاً: أمها آمنة، أولادها عمر وريم" autocomplete="off">
+        <label class="label" for="names" data-en="Other names to include in the song">أسماء تانية تحب تجي في الأغنية</label>
+        <input id="names" class="detail" placeholder="مثلاً: أمو آمنة، أولادو عمر وريم" data-fph="مثلاً: أمها آمنة، أولادها عمر وريم" data-enph="e.g. his mum Amna, his kids Omar and Reem" data-enfph="e.g. her mum Amna, her kids Omar and Reem" autocomplete="off">
       </div>
       <div class="field">
-        <label class="label" for="wish"><span class="g" data-f="شنو بتتمنى ليها">شنو بتتمنى ليه</span></label>
-        <input id="wish" class="detail" placeholder="مثلاً: يتم ليهو فرحو، يرجع للبلد بالسلامة" data-fph="مثلاً: يتم ليها فرحها، ترجع للبلد بالسلامة" autocomplete="off">
+        <label class="label" for="wish"><span class="g" data-f="شنو بتتمنى ليها" data-en="What do you wish for him?" data-enf="What do you wish for her?">شنو بتتمنى ليه</span></label>
+        <input id="wish" class="detail" placeholder="مثلاً: يتم ليهو فرحو، يرجع للبلد بالسلامة" data-fph="مثلاً: يتم ليها فرحها، ترجع للبلد بالسلامة" data-enph="e.g. a happy marriage, a safe return home" autocomplete="off">
       </div>
       <div class="field">
-        <label class="label" for="story">أي حاجة تانية <span class="opt">(اختياري)</span></label>
-        <textarea id="story" class="detail short" placeholder="أي تفاصيل تانية بتحب تضيفها"></textarea>
-        <button class="ghost" type="button" id="voice">🎙 أو سجّل رسالة صوتية</button>
+        <label class="label" for="story"><span data-en="Anything else">أي حاجة تانية</span> <span class="opt" data-en="(optional)">(اختياري)</span></label>
+        <textarea id="story" class="detail short" placeholder="أي تفاصيل تانية بتحب تضيفها" data-enph="Any other details you’d like to add"></textarea>
+        <button class="ghost" type="button" id="voice" data-en="🎙 Or record a voice message">🎙 أو سجّل رسالة صوتية</button>
       </div>
       <div class="field">
-        <button class="ghost" type="button" id="askMore">✦ اسألني أسئلة تخلي الأغنية أحلى</button>
+        <button class="ghost" type="button" id="askMore" data-en="✦ Ask me questions to make the song better">✦ اسألني أسئلة تخلي الأغنية أحلى</button>
         <div id="aiQs"></div>
       </div>
       <div class="field">
-        <label class="label" for="avoid">حاجات ما عايزها في الأغنية <span class="opt">(اختياري)</span></label>
-        <input id="avoid" placeholder="مثلاً: ما تذكر الغربة، ما تذكر اسم الوالد" autocomplete="off">
+        <label class="label" for="avoid"><span data-en="Anything to leave out">حاجات ما عايزها في الأغنية</span> <span class="opt" data-en="(optional)">(اختياري)</span></label>
+        <input id="avoid" placeholder="مثلاً: ما تذكر الغربة، ما تذكر اسم الوالد" data-enph="e.g. don’t mention being abroad" autocomplete="off">
       </div>
       <div class="err" id="err2" role="alert"></div>
     </main>
-    <footer><button class="cta" data-next="3">التالي: الموسيقى</button></footer>
+    <footer><button class="cta" data-next="3" data-en="Next: the music">التالي: الموسيقى</button></footer>
   </section>
 
   <!-- STEP 3: the music -->
   <section id="s5" hidden>
     <main>
-      <h1>اختار روح الأغنية</h1>
+      <h1 data-en="Choose the song’s feel">اختار روح الأغنية</h1>
       <div class="field">
-        <span class="label">نوع الأغنية</span>
+        <span class="label" data-en="Song language">لغة الأغنية</span>
+        <div class="grid3" data-group="songLang"></div>
+        <span class="hint" id="langHint"></span>
+      </div>
+      <div class="field">
+        <span class="label" data-en="Style">نوع الأغنية</span>
         <div class="grid2" data-group="style"></div>
       </div>
       <div class="field">
-        <span class="label">الإحساس</span>
+        <span class="label" data-en="Mood">الإحساس</span>
         <div class="wrap" data-group="mood"></div>
       </div>
       <div class="field">
-        <span class="label">الإيقاع</span>
+        <span class="label" data-en="Tempo">الإيقاع</span>
         <div class="grid3" data-group="tempo"></div>
       </div>
       <div class="field">
-        <span class="label">الصوت</span>
+        <span class="label" data-en="Voice">الصوت</span>
         <div class="grid2" data-group="voice"></div>
       </div>
     </main>
-    <footer><button class="cta" data-next="4">اكتب لي الكلمات ✦</button></footer>
+    <footer><button class="cta" data-next="4" data-en="Write my lyrics ✦">اكتب لي الكلمات ✦</button></footer>
   </section>
 
   <!-- STEP 4: lyrics and preview -->
@@ -211,20 +226,21 @@ textarea.lyrics-edit{font-size:16px;min-height:220px}
           </div>
         </div>
         <div class="track"><i id="prog"></i></div>
-        <div class="times"><span id="cur">٠:٠٠</span><span>١:١٥</span></div>
+        <div class="times"><span id="cur">٠:٠٠</span><span id="total">١:١٥</span></div>
         <div class="pstatus" id="pstatus" role="status"></div>
-        <label class="sing" id="singRow"><input type="checkbox" id="sing" checked> اسمع الكلمات بصوت سوداني</label>
+        <label class="sing" id="singRow"><input type="checkbox" id="sing" checked> <span data-en="Hear the lyrics in a Sudanese voice">اسمع الكلمات بصوت سوداني</span></label>
       </div>
       <div class="card">
-        <div class="chead"><span class="label">الكلمات</span><button class="small-btn" id="edit">عدّل الكلمات</button></div>
+        <div class="chead"><span class="label" data-en="Lyrics">الكلمات</span><button class="small-btn" id="edit">عدّل الكلمات</button></div>
         <p class="lyrics" id="lyrics"></p>
         <textarea class="lyrics-edit" id="lyricsEdit" hidden></textarea>
+        <div class="trans" id="transBox" hidden><span class="hint" id="transLabel"></span><p id="trans"></p></div>
       </div>
-      <button class="outline" id="regen">↻ لحن تاني (باقي <span id="left">٢</span> مجاناً)</button>
+      <button class="outline" id="regen"></button>
     </main>
     <footer>
-      <button class="cta" id="pay">اطلب الأغنية كاملة · <bdi dir="ltr">$10.00</bdi></button>
-      <div class="note">أغنية ٢–٣ دقائق + رابط تشاركه في واتساب</div>
+      <button class="cta" id="pay"><span data-en="Order the full song">اطلب الأغنية كاملة</span> · <bdi dir="ltr">$10.00</bdi></button>
+      <div class="note" data-en="A 2–3 minute song + a link to share on WhatsApp">أغنية ٢–٣ دقائق + رابط تشاركه في واتساب</div>
     </footer>
   </section>
 
@@ -232,15 +248,15 @@ textarea.lyrics-edit{font-size:16px;min-height:220px}
   <section id="s4" hidden>
     <main class="done">
       <div style="font-size:56px" aria-hidden="true">🎶</div>
-      <h1>أغنيتك جاهزة!</h1>
+      <h1 data-en="Your song is ready!">أغنيتك جاهزة!</h1>
       <p class="lead" style="margin:0" id="doneText"></p>
-      <a class="wa" id="wa" target="_blank" rel="noopener">شارك في واتساب</a>
-      <a class="outline" id="songLink" target="_blank" rel="noopener" hidden style="display:flex;align-items:center;justify-content:center;text-decoration:none">افتح صفحة الأغنية</a>
-      <button class="outline" id="again">اعمل أغنية جديدة</button>
+      <a class="wa" id="wa" target="_blank" rel="noopener" data-en="Share on WhatsApp">شارك في واتساب</a>
+      <a class="outline" id="songLink" target="_blank" rel="noopener" hidden style="display:flex;align-items:center;justify-content:center;text-decoration:none" data-en="Open the song page">افتح صفحة الأغنية</a>
+      <button class="outline" id="again" data-en="Make a new song">اعمل أغنية جديدة</button>
     </main>
   </section>
 
-  <div class="demo">نسخة تجريبية: الدفع غير مفعّل بعد، وما في أي مبلغ بيتخصم.</div>
+  <div class="demo" data-en="Test version: payment is not switched on yet, and nothing will be charged.">نسخة تجريبية: الدفع غير مفعّل بعد، وما في أي مبلغ بيتخصم.</div>
 </div>
 
 <script src="lyrics-templates.js"></script>
@@ -257,7 +273,24 @@ const OPTIONS = {
   style: [['haqiba','حقيبة','طرب زمن الفن الجميل'],['seera','أغاني السيرة','للعرس والزفّة'],['dalooka','دلوكة','إيقاع البنات والفرح'],['pop','بوب سوداني','حديث وخفيف'],['hamasa','حماسة','مدح وفخر بالدلوكة']],
   mood:  [['joy','فرح'],['pride','حماسة وفخر'],['longing','حنين وشوق'],['romance','رومانسي'],['fun','مرح وضحك'],['calm','هادي ودافي']],
   tempo: [['slow','هادي'],['mid','متوسط'],['fast','سريع']],
-  voice: [['f','صوت نسائي'],['m','صوت رجالي']]
+  voice: [['f','صوت نسائي'],['m','صوت رجالي']],
+  songLang: [['ar','عربي سوداني'],['en','إنجليزي'],['mix','مخلوط']]
+};
+// English labels for every option (same ids)
+const OPTIONS_EN = {
+  gender: { m:'He', f:'She' },
+  rel: { mum:'Mum', dad:'Dad', wife:'Wife', husband:'Husband', fiance:'Fiancée', fiancem:'Fiancé', son:'Son', daughter:'Daughter',
+    brother:'Brother', sister:'Sister', friend:'Friend', grand:'Grandparent', self:'Myself', other:'Someone special' },
+  occ: { wedding:'Wedding', engage:'Engagement', bday:'Birthday', eid:'Eid', grad:'Graduation', newborn:'New baby', success:'Success or promotion',
+    ghurba:'Missing home', mother:'Mother’s Day', love:'Just because', thanks:'Thank you' },
+  qual: { generous:'Generous', brave:'Brave', tender:'Tender-hearted', kind:'Kind', funny:'Funny', dutiful:'Devoted to family', smart:'Smart & hard-working',
+    patient:'Patient', beautiful:'Beautiful', support:'My rock', humble:'Humble', romantic:'Romantic', strong:'Strong', pious:'Faithful' },
+  style: { haqiba:['Haqiba','Golden-era classics'], seera:['Seera','Wedding procession songs'], dalooka:['Dalooka','Drums & celebration'],
+    pop:['Sudanese pop','Modern and light'], hamasa:['Hamasa','Praise & pride with drums'] },
+  mood: { joy:'Joy', pride:'Pride', longing:'Longing', romance:'Romantic', fun:'Fun', calm:'Calm & warm' },
+  tempo: { slow:'Slow', mid:'Medium', fast:'Fast' },
+  voice: { f:'Female voice', m:'Male voice' },
+  songLang: { ar:'Sudanese Arabic', en:'English', mix:'Mixed' }
 };
 // feminine forms of the qualities, shown when "هي" is chosen
 const QUAL_F = { generous:'كريمة', brave:'شجاعة', tender:'حنينة', kind:'طيبة القلب', funny:'ضحوكة ونّاسة', dutiful:'بارّة بأهلها',
@@ -266,6 +299,15 @@ const QUAL_M = { beautiful:'جميل' };
 // relationship → likely gender (the customer can still change it)
 const REL_GENDER = { mum:'f', wife:'f', fiance:'f', daughter:'f', sister:'f', dad:'m', husband:'m', fiancem:'m', son:'m', brother:'m' };
 // occasion → extra question shown under the occasions
+const OCC_DETAIL_EN = {
+  wedding: ['The other bride or groom’s name', 'e.g. the groom, Ahmed'],
+  engage:  ['The fiancé(e)’s name', 'e.g. her fiancé, Omar'],
+  grad:    ['Subject and university', 'e.g. Medicine, University of Khartoum'],
+  newborn: ['The baby’s name', 'e.g. Yousif'],
+  success: ['What was the success?', 'e.g. promoted to manager, passed the exams'],
+  bday:    ['How old?', 'e.g. 30'],
+  ghurba:  ['Where are they, and where is family?', 'e.g. he’s in London, family in Khartoum']
+};
 const OCC_DETAIL = {
   wedding: ['اسم العريس أو العروس التاني', 'مثلاً: العريس أحمد'],
   engage:  ['اسم الخطيب أو الخطيبة', 'مثلاً: خطيبها عمر'],
@@ -275,10 +317,12 @@ const OCC_DETAIL = {
   bday:    ['كم سنة؟', 'مثلاً: ٣٠ سنة'],
   ghurba:  ['هو وين، والأهل وين؟', 'مثلاً: هو في لندن، والأهل في الخرطوم']
 };
-const state = { step:1, gender:null, rel:null, occ:null, qual:[], style:'seera', mood:'joy', tempo:'mid', voice:'f',
-  regen:2, variant:0, playing:false, t:0, timer:null, aiQs:[] };
+const state = { step:1, gender:null, rel:null, occ:null, qual:[], style:'seera', mood:'joy', tempo:'mid', voice:'f', songLang:'ar',
+  regen:2, variant:0, playing:false, t:0, timer:null, aiQs:[], trans:null, lang:'ar' };
 const $ = id => document.getElementById(id);
-const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const isEn = () => state.lang === 'en';
+const L = (ar, en) => isEn() ? en : ar;                        // pick the text for the current app language
+const AR = n => isEn() ? String(n) : String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
 function paint(g){
   document.querySelectorAll(`[data-group="${g}"] .chip`).forEach(c => {
@@ -286,12 +330,50 @@ function paint(g){
     c.setAttribute('aria-pressed', Array.isArray(state[g]) ? state[g].includes(v) : state[g] === v);
   });
 }
-// Switch every he/she wording on the page to match the chosen gender.
-function applyGender(){
-  const f = state.gender === 'f';
-  document.querySelectorAll('.g[data-f]').forEach(el => { if (!el.dataset.m) el.dataset.m = el.textContent; el.textContent = f ? el.dataset.f : el.dataset.m; });
-  document.querySelectorAll('[data-fph]').forEach(el => { if (!el.dataset.mph) el.dataset.mph = el.placeholder; el.placeholder = f ? el.dataset.fph : el.dataset.mph; });
-  document.querySelectorAll('[data-group="qual"] .chip').forEach(c => { c.textContent = label('qual', c.dataset.v); });
+// Set every text on the page for the current language (عربي/English) and gender (هو/هي).
+// Arabic text is in the HTML; data-f = Arabic feminine, data-en / data-enf = English (feminine), *ph = placeholders.
+function applyText(){
+  const en = isEn(), f = state.gender === 'f';
+  document.querySelectorAll('[data-en], .g[data-f]').forEach(el => {
+    if (el.dataset.ar === undefined) el.dataset.ar = el.textContent;
+    el.textContent = en ? ((f && el.dataset.enf) || el.dataset.en || el.dataset.ar) : ((f && el.dataset.f) || el.dataset.ar);
+  });
+  document.querySelectorAll('[data-enph], [data-fph]').forEach(el => {
+    if (el.dataset.arph === undefined) el.dataset.arph = el.placeholder;
+    el.placeholder = en ? ((f && el.dataset.enfph) || el.dataset.enph || el.dataset.arph) : ((f && el.dataset.fph) || el.dataset.arph);
+  });
+  document.querySelectorAll('[data-enaria]').forEach(el => {
+    if (el.dataset.araria === undefined) el.dataset.araria = el.getAttribute('aria-label');
+    el.setAttribute('aria-label', en ? el.dataset.enaria : el.dataset.araria);
+  });
+  document.querySelectorAll('[data-group] .chip').forEach(c => {
+    const g = c.closest('[data-group]').dataset.group;
+    c.firstChild.textContent = label(g, c.dataset.v);
+    const sm = c.querySelector('small'); if (sm) sm.textContent = sublabel(g, c.dataset.v);
+  });
+  const d = (en ? OCC_DETAIL_EN : OCC_DETAIL)[state.occ];
+  if (d) { $('occDetailLabel').textContent = d[0]; $('occDetail').placeholder = d[1]; }
+  langHint(); stepPill(); meter(); playerText();
+}
+const applyGender = applyText;
+function setLang(lang){
+  state.lang = lang === 'en' ? 'en' : 'ar';
+  document.documentElement.lang = state.lang; document.documentElement.dir = isEn() ? 'ltr' : 'rtl';
+  document.title = L('أغنيتك — أغنية سودانية باسم حبيبك', 'Aghnitak — a personal Sudanese song for someone you love');
+  $('lang').textContent = isEn() ? 'عربي' : 'English';
+  $('lang').lang = isEn() ? 'ar' : 'en';
+  $('lang').setAttribute('aria-label', isEn() ? 'التبديل للعربي' : 'Switch to English');
+  try { localStorage.setItem('aghnitak-lang', state.lang); } catch (e) {}
+  applyText();
+  if (state.step === 2) $('s2title').textContent = storyTitle();
+}
+function langHint(){
+  if (!$('langHint')) return;
+  $('langHint').textContent = {
+    ar: L('الكلمات بالعامية السودانية.', 'Lyrics in Sudanese Arabic — you’ll see an English translation.'),
+    en: L('الكلمات بالإنجليزي بلمسة سودانية، وبتشوف الترجمة بالعربي.', 'Lyrics in English, with a Sudanese touch in the music.'),
+    mix: L('المقاطع بالإنجليزي والكورس بالعربي السوداني.', 'Verses in English, chorus in Sudanese Arabic.')
+  }[state.songLang];
 }
 function pick(g, id){
   const box = document.querySelector(`[data-group="${g}"]`), max = +box.dataset.multi || 0;
@@ -302,11 +384,12 @@ function pick(g, id){
   if (g === 'rel' && REL_GENDER[id]) { state.gender = REL_GENDER[id]; paint('gender'); }
   if (g === 'gender' || g === 'rel') applyGender();
   if (g === 'occ') {
-    const d = OCC_DETAIL[id];
+    const d = (isEn() ? OCC_DETAIL_EN : OCC_DETAIL)[id];
     $('occDetailRow').hidden = !d;
     if (d) { $('occDetailLabel').textContent = d[0]; $('occDetail').placeholder = d[1]; }
     if (id === 'wedding' || id === 'engage') { state.style = state.style || 'seera'; }
   }
+  if (g === 'songLang') langHint();
   paint(g); meter();
 }
 // build chip groups
@@ -315,7 +398,7 @@ document.querySelectorAll('[data-group]').forEach(box => {
   OPTIONS[g].forEach(([id,label,sub]) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chip' + (sub ? ' big' : ''); b.dataset.v = id;
-    b.textContent = label;
+    b.append(document.createTextNode(label));
     if (sub) { const s = document.createElement('small'); s.textContent = sub; b.appendChild(s); }
     b.onclick = () => pick(g, id);
     box.appendChild(b);
@@ -332,7 +415,7 @@ function details(){
     qualities: state.qual.map(q => label('qual', q)), phrase: val('phrase'), memory: val('memory'), moment: val('moment'),
     loves: val('loves'), hometown: val('hometown'), names: val('names'), wish: val('wish'), story: val('story'), avoid: val('avoid'),
     answers: state.aiQs.map((q, i) => ({ q, a: val('aiq' + i) })).filter(x => x.a),
-    style: state.style, mood: state.mood, tempo: state.tempo, voice: state.voice
+    style: state.style, mood: state.mood, tempo: state.tempo, voice: state.voice, songLang: state.songLang, uiLang: state.lang
   };
 }
 // "Story strength": encourages real details, which make the song personal.
@@ -343,16 +426,18 @@ function meter(){
     .filter(Boolean).length;
   const pct = Math.min(100, Math.round(score / 8 * 100));
   $('meterBar').style.width = Math.max(5, pct) + '%';
-  $('meterText').textContent = pct >= 75 ? 'ممتازة ✦' : pct >= 40 ? 'كويسة' : 'ضعيفة';
+  $('meterText').textContent = pct >= 75 ? L('ممتازة ✦', 'Excellent ✦') : pct >= 40 ? L('كويسة', 'Good') : L('ضعيفة', 'Weak');
   const f = state.gender === 'f';
-  $('meterTip').textContent = pct >= 75 ? (f ? 'تمام! الأغنية حتطلع خاصة بيها شديد.' : 'تمام! الأغنية حتطلع خاصة بيه شديد.')
+  $('meterTip').textContent = isEn()
+    ? (pct >= 75 ? `Great! The song will feel truly ${f ? 'hers' : 'his'}.` : `Every real detail (something ${f ? 'she says' : 'he says'}, a moment, a place) makes the song better.`)
+    : pct >= 75 ? (f ? 'تمام! الأغنية حتطلع خاصة بيها شديد.' : 'تمام! الأغنية حتطلع خاصة بيه شديد.')
     : (f ? 'كل تفصيلة حقيقية (كلمة بتقولها، موقف، مكان) بتخلي الأغنية أحلى.' : 'كل تفصيلة حقيقية (كلمة بيقولها، موقف، مكان) بتخلي الأغنية أحلى.');
 }
 document.addEventListener('input', e => { if (e.target.matches('input, textarea')) meter(); });
 
 // AI follow-up questions based on what was written so far
 $('askMore').onclick = async () => {
-  const btn = $('askMore'); btn.disabled = true; btn.textContent = 'جارِ التفكير في أسئلة…';
+  const btn = $('askMore'); btn.disabled = true; btn.textContent = L('جارِ التفكير في أسئلة…', 'Thinking of questions…');
   let qs = null;
   try {
     if (location.protocol === 'file:') throw new Error('no server');
@@ -360,8 +445,9 @@ $('askMore').onclick = async () => {
     if (!r.ok) throw new Error(await r.text());
     qs = (await r.json()).questions;
   } catch (e) {
-    const n = val('name') || 'الزول';
-    qs = [`شنو أكتر حاجة بتفرّح ${n}؟`, `لو حتوصف ${n} بكلمة واحدة، تكون شنو وليه؟`, state.gender === 'f' ? `في حاجة ${n} عملتها ليك وما بتنساها؟` : `في حاجة ${n} عملها ليك وما بتنساها؟`];
+    const n = val('name') || L('الزول', 'them');
+    const f = state.gender === 'f';
+    qs = isEn() ? [`What makes ${n} happiest?`, `If you had to describe ${n} in one word, what would it be and why?`, `Is there something ${n} did for you that you’ll never forget?`] : [`شنو أكتر حاجة بتفرّح ${n}؟`, `لو حتوصف ${n} بكلمة واحدة، تكون شنو وليه؟`, state.gender === 'f' ? `في حاجة ${n} عملتها ليك وما بتنساها؟` : `في حاجة ${n} عملها ليك وما بتنساها؟`];
   }
   state.aiQs = qs.slice(0, 3);
   const box = $('aiQs'); box.textContent = '';
@@ -371,10 +457,18 @@ $('askMore').onclick = async () => {
     const inp = document.createElement('input'); inp.id = 'aiq' + i; inp.autocomplete = 'off';
     w.append(l, inp); box.appendChild(w);
   });
-  btn.disabled = false; btn.textContent = '✦ أسئلة تانية';
+  btn.disabled = false; btn.textContent = L('✦ أسئلة تانية', '✦ More questions');
 };
 
-const label = (g,id) => (g === 'qual' && state.gender === 'f' && QUAL_F[id]) || (g === 'qual' && QUAL_M[id]) || (OPTIONS[g].find(o => o[0] === id) || [])[1] || '';
+// Option label in a given language (defaults to the app language)
+function label(g, id, lang = state.lang){
+  if (lang === 'en') { const e = (OPTIONS_EN[g] || {})[id]; return Array.isArray(e) ? e[0] : e || ''; }
+  return (g === 'qual' && state.gender === 'f' && QUAL_F[id]) || (g === 'qual' && QUAL_M[id]) || (OPTIONS[g].find(o => o[0] === id) || [])[1] || '';
+}
+function sublabel(g, id){
+  if (isEn()) { const e = (OPTIONS_EN[g] || {})[id]; return Array.isArray(e) ? e[1] : ''; }
+  return (OPTIONS[g].find(o => o[0] === id) || [])[2] || '';
+}
 const feminine = () => state.gender === 'f';
 
 // --- lyric templates (demo stand-in for the AI lyrics service) ---
@@ -392,23 +486,58 @@ async function fetchLyrics(){
   const r = await fetch('/api/lyrics', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(details()) });
   if (!r.ok) throw new Error(await r.text());
-  return (await r.json()).versions.map(cleanLyrics);
+  const j = await r.json();
+  state.trans = (j.translations || []).length ? j.translations.map(cleanLyrics) : null;
+  return j.versions.map(cleanLyrics);
 }
 function lyrics(){
   if (state.ai && state.ai.length) return state.ai[state.variant % state.ai.length];
-  // No AI available: full built-in Sudanese songs filled with the customer's details.
-  const d = details(); d.qualities = state.qual.map(q => label('qual', q));
-  const versions = window.AghnitakTemplates.build(d).map(cleanLyrics);
+  // No AI available: full built-in songs filled with the customer's details.
+  const d = details();
+  d.qualities = state.qual.map(q => label('qual', q, 'ar'));
+  d.qualitiesEn = state.qual.map(q => label('qual', q, 'en'));
+  const T = window.AghnitakTemplates;
+  const build = state.songLang === 'en' ? T.buildEn : state.songLang === 'mix' ? T.buildMix : T.build;
+  const versions = build(d).map(cleanLyrics);
   return versions[state.variant % versions.length];
+}
+// Each line gets its own direction, so English and Arabic lines in one song both read correctly.
+// textContent still returns the lines joined with \n.
+function setLyrics(t){
+  const box = $('lyrics'); box.textContent = '';
+  String(t).split('\n').forEach((line, i) => {
+    if (i) box.append('\n');
+    const s = document.createElement('span'); s.className = 'ln'; s.dir = 'auto'; s.textContent = line; box.append(s);
+  });
+}
+// Translation under the lyrics (when the app language differs from the song's language)
+function showTrans(){
+  const t = state.ai && state.trans ? state.trans[state.variant % state.trans.length] : '';
+  $('transBox').hidden = !t;
+  $('trans').textContent = t || '';
+  $('transLabel').textContent = state.songLang === 'en' && !isEn() ? 'الترجمة بالعربي' : 'English translation';
 }
 
 // --- navigation ---
+function stepPill(){ $('step-pill').textContent = state.step === 5 ? L('تم ✓', 'Done ✓') : L('الخطوة ' + AR(state.step) + ' من ٤', 'Step ' + state.step + ' of 4'); }
+const storyTitle = () => isEn() ? `Tell us about ${state.gender === 'f' ? 'her' : 'him'}: ${val('name')}` : (state.gender === 'f' ? 'احكي لينا عنها: ' : 'احكي لينا عنه: ') + val('name');
+function playerText(){
+  if (!$('psub')) return;
+  if ($('lyrics').textContent) $('psub').textContent = [label('style', state.style), label('mood', state.mood), label('songLang', state.songLang), label('voice', state.voice)].join(' · ');
+  $('edit').textContent = $('lyricsEdit').hidden ? L('عدّل الكلمات', 'Edit lyrics') : L('حفظ', 'Save');
+  if (state.regen > 0) $('regen').textContent = L('↻ لحن تاني (باقي ' + AR(state.regen) + ' مجاناً)', '↻ Try another version (' + state.regen + ' free left)');
+  else { $('regen').disabled = true; $('regen').textContent = L('خلصت المحاولات المجانية', 'No free tries left'); }
+  $('total').textContent = AR(1) + ':' + AR(15);
+  if ($('lyrics').textContent) showTrans();
+  $('singRow').hidden = $('singRow').hidden || state.songLang === 'en';
+  draw();
+}
 function go(step){
   state.step = step;
   ['s1','s2','s5','s3','s4'].forEach((id,i) => $(id).hidden = (i+1) !== step);
   $('back').hidden = step === 1 || step === 5;
   $('logo').hidden = step !== 1 && step !== 5;
-  $('step-pill').textContent = step === 5 ? 'تم ✓' : 'الخطوة ' + AR(step) + ' من ٤';
+  stepPill();
   $('bar').style.width = Math.min(100, step * 25) + '%';
   window.scrollTo(0,0);
   if (step !== 4) stop();
@@ -416,29 +545,29 @@ function go(step){
 document.querySelectorAll('[data-next]').forEach(b => b.onclick = async () => {
   const to = +b.dataset.next;
   if (to === 2) {
-    if (!$('name').value.trim()) return $('err1').textContent = 'اكتب الاسم أول.';
-    if (!state.gender) return $('err1').textContent = 'اختار هو ولا هي.';
-    if (!state.rel || !state.occ) return $('err1').textContent = 'اختار العلاقة والمناسبة.';
+    if (!$('name').value.trim()) return $('err1').textContent = L('اكتب الاسم أول.', 'Please write the name first.');
+    if (!state.gender) return $('err1').textContent = L('اختار هو ولا هي.', 'Choose he or she.');
+    if (!state.rel || !state.occ) return $('err1').textContent = L('اختار العلاقة والمناسبة.', 'Choose who they are to you and the occasion.');
     $('err1').textContent = '';
-    $('s2title').textContent = (feminine() ? 'احكي لينا عنها: ' : 'احكي لينا عنه: ') + $('name').value.trim();
+    $('s2title').textContent = storyTitle();
     meter();
   }
   if (to === 3 && state.occ === 'wedding' && state.style === 'seera' && state.gender === 'm') { state.style = 'hamasa'; paint('style'); state.mood = 'pride'; paint('mood'); }
   if (to === 4) {
     const label3 = b.textContent;
-    b.disabled = true; b.textContent = 'جارِ كتابة الكلمات… ✍';
-    state.ai = null; state.variant = 0;
+    b.disabled = true; b.textContent = L('جارِ كتابة الكلمات… ✍', 'Writing your lyrics… ✍');
+    state.ai = null; state.trans = null; state.variant = 0;
     try { state.ai = await fetchLyrics(); } catch (e) { console.warn('AI lyrics unavailable, using templates', e); }
     b.disabled = false; b.textContent = label3;
-    $('lyrics').textContent = lyrics();
+    setLyrics(lyrics());
     $('ptitle').textContent = firstLine($('lyrics').textContent);
-    $('psub').textContent = label('style',state.style) + ' · ' + label('mood',state.mood) + ' · ' + label('voice',state.voice);
-    state.t = 0; draw();
+    $('singRow').hidden = state.songLang === 'en';
+    state.t = 0; playerText();
   }
   go(to);
 });
 $('back').onclick = () => go(state.step - 1);
-$('voice').onclick = () => alert('التسجيل الصوتي جاي في النسخة الكاملة.');
+$('voice').onclick = () => alert(L('التسجيل الصوتي جاي في النسخة الكاملة.', 'Voice messages are coming in the full version.'));
 
 // --- preview player: real sound (Web Audio demo tune) + lyrics read aloud ---
 const PLAY = '<path d="M7 5v14l11-7z"/>', PAUSE = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
@@ -496,7 +625,7 @@ const elapsed = () => state.playing ? Math.min(75, state.t + ctx.currentTime - s
 // voices are Gulf/Egyptian/Classical, so we never fall back to them: no Sudanese voice = no reading.
 let voiceAudio = null, voiceFor = '';
 async function speakLyrics(){
-  if (!$('sing').checked || state.t > 3 || location.protocol === 'file:') return;
+  if (!$('sing').checked || state.t > 3 || location.protocol === 'file:' || state.songLang === 'en') return;
   const text = $('lyrics').textContent, key = text + '|' + state.voice;
   try {
     if (!voiceAudio || voiceFor !== key) {
@@ -519,7 +648,7 @@ function draw(){
   $('prog').style.width = (t / 75 * 100) + '%';
   $('cur').textContent = AR(Math.floor(t / 60)) + ':' + AR(String(Math.floor(t % 60)).padStart(2, '0'));
   $('ico').innerHTML = state.playing ? PAUSE : PLAY;
-  $('play').setAttribute('aria-label', state.playing ? 'إيقاف' : 'تشغيل');
+  $('play').setAttribute('aria-label', state.playing ? L('إيقاف', 'Pause') : L('تشغيل', 'Play'));
 }
 function stop(){
   if (state.mode === 'real') { if (real) real.pause(); state.playing = false; drawReal(); return; }
@@ -548,7 +677,7 @@ function start(){
 // --- real AI singing via the server (/api/song → ElevenLabs Music) ---
 let real = null, realFor = '';
 const setStatus = s => $('pstatus').textContent = s;
-const songKey = () => [$('lyrics').textContent, state.style, state.voice, state.mood, state.tempo].join('|');
+const songKey = () => [$('lyrics').textContent, state.style, state.voice, state.mood, state.tempo, state.songLang].join('|');
 function drawReal(){
   if (!real) return;
   const t = real.currentTime || 0, d = real.duration || 75;
@@ -556,14 +685,14 @@ function drawReal(){
   $('prog').style.width = Math.min(100, t / d * 100) + '%';
   $('cur').textContent = AR(Math.floor(t / 60)) + ':' + AR(String(Math.floor(t % 60)).padStart(2, '0'));
   $('ico').innerHTML = state.playing ? PAUSE : PLAY;
-  $('play').setAttribute('aria-label', state.playing ? 'إيقاف' : 'تشغيل');
+  $('play').setAttribute('aria-label', state.playing ? L('إيقاف', 'Pause') : L('تشغيل', 'Play'));
 }
 async function fetchSong(){
   const key = songKey();
   if (real && realFor === key) return real;
-  setStatus('جارِ تلحين وغناء أغنيتك… ممكن ياخد دقيقة أو دقيقتين');
+  setStatus(L('جارِ تلحين وغناء أغنيتك… ممكن ياخد دقيقة أو دقيقتين', 'Composing and singing your song… this can take a minute or two'));
   const r = await fetch('/api/song', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ lyrics: $('lyrics').textContent, style: state.style, voice: state.voice, occasion: state.occ, mood: state.mood, tempo: state.tempo }) });
+    body: JSON.stringify({ lyrics: $('lyrics').textContent, style: state.style, voice: state.voice, occasion: state.occ, mood: state.mood, tempo: state.tempo, songLang: state.songLang }) });
   if (!r.ok) throw new Error(await r.text());
   if (real) { real.pause(); URL.revokeObjectURL(real.src); }
   state.songId = r.headers.get('X-Song-Id') || '';
@@ -581,10 +710,10 @@ $('play').onclick = async () => {
       $('play').disabled = false; return;
     } catch (e) {
       $('play').disabled = false; console.warn(e);
-      setStatus('خدمة الغناء مش متاحة حالياً، شغّلنا اللحن التجريبي.');
+      setStatus(L('خدمة الغناء مش متاحة حالياً، شغّلنا اللحن التجريبي.', 'Singing isn’t available right now, so we’re playing a demo tune.'));
     }
   } else {
-    setStatus('فتحت الملف مباشرة، فده لحن تجريبي. شغّل server.js عشان تسمع الغناء الحقيقي.');
+    setStatus(L('فتحت الملف مباشرة، فده لحن تجريبي. شغّل server.js عشان تسمع الغناء الحقيقي.', 'You opened the file directly, so this is a demo tune. Run server.js to hear real singing.'));
   }
   state.mode = 'demo'; start();
 };
@@ -593,16 +722,15 @@ $('play').onclick = async () => {
 $('edit').onclick = () => {
   const editing = $('lyricsEdit').hidden;
   if (editing) { $('lyricsEdit').value = $('lyrics').textContent; }
-  else { $('lyrics').textContent = $('lyricsEdit').value; $('ptitle').textContent = $('lyricsEdit').value.split('\n').find(l => l.trim()); }
+  else { setLyrics($('lyricsEdit').value); $('ptitle').textContent = $('lyricsEdit').value.split('\n').find(l => l.trim()); state.trans = null; $('transBox').hidden = true; }
   $('lyricsEdit').hidden = !editing; $('lyrics').hidden = editing;
-  $('edit').textContent = editing ? 'حفظ' : 'عدّل الكلمات';
+  $('edit').textContent = editing ? L('حفظ', 'Save') : L('عدّل الكلمات', 'Edit lyrics');
 };
 $('regen').onclick = () => {
   if (state.regen <= 0) return;
   state.regen--; state.variant++; stop(); state.t = 0;
-  $('lyrics').textContent = lyrics(); $('ptitle').textContent = $('lyrics').textContent.split('\n').find(l => l.trim());
-  $('left').textContent = AR(state.regen); draw();
-  if (state.regen === 0) { $('regen').disabled = true; $('regen').textContent = 'خلصت المحاولات المجانية'; }
+  setLyrics(lyrics()); $('ptitle').textContent = $('lyrics').textContent.split('\n').find(l => l.trim());
+  playerText();
 };
 
 // --- pay (demo) + share ---
@@ -614,17 +742,27 @@ $('pay').onclick = async () => {
   try {
     if (location.protocol === 'file:') throw new Error('no server');
     const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...details(), lyrics: $('lyrics').textContent, songId: state.songId || '' }) });
+      body: JSON.stringify({ ...details(), lyrics: $('lyrics').textContent, translation: $('transBox').hidden ? '' : $('trans').textContent, songId: state.songId || '' }) });
     if (!r.ok) throw new Error(await r.text());
     link = new URL((await r.json()).url, location.href).href;
   } catch (e) { console.warn('order not saved', e); }
   btn.disabled = false;
-  $('doneText').textContent = 'أغنية «' + $('ptitle').textContent + '» لـ' + n + ' اتعملت. أرسلها ' + (feminine() ? 'ليها' : 'ليه') + ' هسي.';
-  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent('عملت ليك أغنية سودانية باسمك 🎶 اسمعها هنا: ' + link);
+  $('doneText').textContent = isEn() ? `Your song “${$('ptitle').textContent}” for ${n} is made. Send it to ${feminine() ? 'her' : 'him'} now.`
+    : 'أغنية «' + $('ptitle').textContent + '» لـ' + n + ' اتعملت. أرسلها ' + (feminine() ? 'ليها' : 'ليه') + ' هسي.';
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(L('عملت ليك أغنية سودانية باسمك 🎶 اسمعها هنا: ', 'I made you a song with your name in it 🎶 Listen here: ') + link);
   $('songLink').href = link; $('songLink').hidden = link.includes('#song-demo');
   go(5);
 };
 $('again').onclick = () => location.reload();
+
+// --- language: ?lang=en in the link, a saved choice, or the phone's language ---
+$('lang').onclick = () => setLang(isEn() ? 'ar' : 'en');
+(function initLang(){
+  let saved = null; try { saved = localStorage.getItem('aghnitak-lang'); } catch (e) {}
+  const q = new URLSearchParams(location.search).get('lang');
+  const phone = (navigator.language || 'ar').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+  setLang(q || saved || phone);
+})();
 </script>
 </body>
 </html>
