@@ -17,12 +17,16 @@ for (const d of ['songs', 'orders']) fs.mkdirSync(path.join(DATA, d), { recursiv
 
 // ---------- Music: describe the SOUND of Sudanese music, not just the word "Sudanese" ----------
 const GLOBAL = [
-  'authentic Sudanese song', 'strictly pentatonic melody', 'no quarter tones', 'sung in Sudanese Arabic dialect',
-  'Sudanese accent, qaf pronounced as hard g', 'relaxed Sudanese vocal phrasing', 'chorus repeats the hook line'
+  'authentic Sudanese song from Khartoum', 'East African / Nubian five-note pentatonic melody', 'no quarter tones, no Arabic maqam',
+  'Sudanese tum-tum shuffle rhythm', 'sung in Sudanese Arabic dialect', 'Sudanese accent, qaf pronounced as hard g',
+  'relaxed, smooth Sudanese vocal phrasing with little ornamentation', 'chorus repeats the hook line'
 ];
 const NEGATIVE = [
   'Egyptian music', 'Khaleeji music', 'Levantine music', 'maqam quarter tones', 'Egyptian or Gulf vocal ornamentation',
-  'darbuka solo', 'autotune', 'English lyrics', 'rap', 'distorted guitars'
+  'darbuka solo', 'autotune', 'English lyrics', 'rap', 'distorted guitars',
+  // the North African sound the customer heard: push it away explicitly
+  'Maghrebi music', 'North African rai', 'Moroccan chaabi', 'Algerian music', 'Gnawa', 'Andalusian music', 'flamenco',
+  'Arabic maqam scales', 'melismatic vocal runs'
 ];
 const STYLES = {
   haqiba:  ['Sudanese haqibah 1940s style', 'male lead with call-and-response male chorus', 'tambourine (riq) and handclaps', 'sparse, vocal-centred', 'warm vintage recording'],
@@ -227,7 +231,7 @@ function plan({ lyrics, style, voice, mood, tempo, songLang }) {
   const verse = lines.slice(0, Math.ceil(lines.length / 2));
   const chorus = lines.slice(Math.ceil(lines.length / 2));
   return { chunks: [
-    { text: '[Intro] {instrumental, traditional Sudanese percussion and oud}', duration_ms: 8000, positive_styles: styles, negative_styles: NEGATIVE },
+    { text: '[Intro] {instrumental, Sudanese tum-tum rhythm on dalooka and bongos, pentatonic violin and accordion riff}', duration_ms: 8000, positive_styles: styles, negative_styles: NEGATIVE },
     { text: '[Verse]\n' + verse.join('\n'), duration_ms: 30000, positive_styles: styles, negative_styles: NEGATIVE },
     { text: '[Chorus]\n' + (chorus.length ? chorus : verse).join('\n'), duration_ms: 30000, positive_styles: [...styles, 'uplifting chorus'], negative_styles: NEGATIVE },
     { text: '[Outro] {gentle ending}', duration_ms: 7000, positive_styles: styles, negative_styles: NEGATIVE }
