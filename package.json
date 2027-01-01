@@ -7,8 +7,12 @@
     "start": "node server.js",
     "test": "node tests/e2e.test.js"
   },
-  "engines": { "node": ">=18" },
-  "devDependencies": { "playwright": "^1.49.0" },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  },
   "license": "UNLICENSED",
   "private": true
 }

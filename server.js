@@ -241,7 +241,7 @@ function plan({ lyrics, style, voice, mood, tempo, songLang }) {
 // Songs are saved by a hash of what was asked for, so the same request is never paid for twice
 // and the order's song page can play it later.
 async function makeSong(body) {
-  const id = crypto.createHash('sha256').update(JSON.stringify([body.lyrics, body.style, body.voice, body.mood, body.tempo, songLangOf(body), MODEL])).digest('hex').slice(0, 24);
+  const id = crypto.createHash('sha256').update(JSON.stringify([body.lyrics, body.style, body.voice, body.mood, body.tempo, songLangOf(body), MODEL, GLOBAL, NEGATIVE, STYLES])).digest('hex').slice(0, 24);
   const file = path.join(DATA, 'songs', id);
   if (fs.existsSync(file + '.bin')) return { id, audio: fs.readFileSync(file + '.bin'), type: fs.readFileSync(file + '.type', 'utf8') };
   const res = await fetch((process.env.ELEVENLABS_BASE_URL || 'https://api.elevenlabs.io') + '/v1/music?output_format=mp3_44100_128', {
